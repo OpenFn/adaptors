@@ -7,7 +7,7 @@
         "options"
       ],
       "docs": {
-        "description": "List resources from CommCare, automatically paginating through the cursor\nuntil all results are fetched or the `limit` in `params` is reached.\n\nUses the CommCare v2 API regardless of the `apiVersion` set in configuration,\nas cursor-based pagination is only supported on v2.",
+        "description": "List resources from CommCare, automatically paginating through the cursor\nuntil all results are fetched or the `limit` option is reached.\n\n`limit` caps the total number of records returned across all pages. It is\nenforced by the adaptor, not CommCare. By default CommCare decides how many\nrecords come back in each request; set `pageSize` to control that yourself\n(e.g. to download large datasets in fewer, bigger requests).\n\nUses the CommCare v2 API regardless of the `apiVersion` set in configuration,\nas cursor-based pagination is only supported on v2.",
         "tags": [
           {
             "title": "public",
@@ -26,13 +26,13 @@
           },
           {
             "title": "example",
-            "description": "list('case');",
-            "caption": "List all cases in the project"
+            "description": "list('case', { limit: 1000 });",
+            "caption": "Get the first 1000 cases"
           },
           {
             "title": "example",
-            "description": "list('case', { params: { limit: 1578 } });",
-            "caption": "Get the first 1578 cases"
+            "description": "list('case', { limit: 1001, pageSize: 1000 });",
+            "caption": "Get the first 1001 cases, requesting 1000 per page (two requests)"
           },
           {
             "title": "example",
@@ -51,7 +51,7 @@
           },
           {
             "title": "example",
-            "description": "list('case', { resultsKey: 'cases', params: { limit: 100 } });",
+            "description": "list('case', { resultsKey: 'cases', limit: 100 });",
             "caption": "Explicitly set the results key"
           },
           {

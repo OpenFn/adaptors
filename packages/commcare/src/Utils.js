@@ -68,38 +68,57 @@ export async function request(configuration, path, opts) {
   return commonRequest(method, path, options).then(logResponse);
 }
 
+export const DEFAULT_PAGE_SIZE = 1000;
+
+const isPositiveNumber = (name, value) => {
+  if (!Number.isInteger(value) || value < 1) {
+    throw new Error(`Invalid ${name}: expected a positive integer, got ${value}`);
+  }
+};
+
+
 export async function requestWithPagination(configuration, path, options = {}) {
   const { domain } = configuration;
-  const { 
-    resultsKey, 
+  const {
+    resultsKey,
     apiVersion = 'v2',
+    limit,
+    pageSize = DEFAULT_PAGE_SIZE,
     params = {},
     ...requestOptions
   } = options;
+
+  if (limit !== undefined) isPositiveNumber('limit', limit);
+  isPositiveNumber('pageSize', pageSize);
+
   const url = buildUrl(path, domain, apiVersion);
 
-  let currentParams = { ...params };
+  let pageParams = {};
   const results = [];
 
   while (true) {
+    const remaining = limit === undefined ? Infinity : limit - results.length;
+    const requestLimit = Math.min(pageSize, remaining);
+
     const { body = {} } = await request(configuration, url, {
       ...requestOptions,
       method: 'GET',
-      params: currentParams
+      params: { ...params, ...pageParams, limit: requestLimit },
     });
 
     const key = resultsKey ?? Object.keys(body).find(key => Array.isArray(body[key]));
     if (key) results.push(...body[key]);
 
+    if (limit !== undefined && results.length >= limit) {
+      results.length = limit;
+      break;
+    }
+
     if (body.next) {
       const cursor = new URL(body.next).searchParams.get('cursor');
-      currentParams = { ...params, cursor };
+      pageParams = { cursor };
     } else if (body.meta?.next) {
-      currentParams = {
-        ...params,
-        offset: body.meta.offset + body.meta.limit,
-        limit: body.meta.limit
-      }
+      pageParams = { offset: body.meta.offset + body.meta.limit };
     } else {
       break;
     }

@@ -748,6 +748,7 @@ describe('list', () => {
       .intercept({
         path: `/a/${domain}/api/case/v2`,
         method: 'GET',
+        query: { limit: 1000 },
       })
       .reply(200, () => cursorResponse(defaultObjects, null, null));
 
@@ -801,6 +802,7 @@ describe('list', () => {
       .intercept({
         path: `/a/${domain}/api/form/v2`,
         method: 'GET',
+        query: { limit: 1000 },
       })
       .reply(200, () => ({
         forms: [{ form_id: 'a' }, { form_id: 'b' }],
@@ -813,6 +815,196 @@ describe('list', () => {
 
     expect(data.length).to.equal(2);
     expect(data[0]).to.haveOwnProperty('form_id');
+  });
+
+  describe('limit and pageSize', () => {
+    const state = { configuration };
+    const casePath = new RegExp(`/a/${domain}/api/case/v2`);
+
+    it('should send the default pageSize of 1000 as the limit', async () => {
+      let sentLimit;
+
+      testServer
+        .intercept({ path: casePath, method: 'GET' })
+        .reply(200, req => {
+          sentLimit = req.query?.limit;
+          return cursorResponse(defaultObjects, null, null);
+        });
+
+      await execute(list('case'))(state);
+
+      expect(sentLimit).to.equal(1000);
+    });
+
+    it('should use pageSize as the limit of every request', async () => {
+      const limits = [];
+
+      testServer
+        .intercept({ path: casePath, method: 'GET' })
+        .reply(200, req => {
+          limits.push(req.query?.limit);
+          const cursor = req.query?.cursor;
+          if (!cursor) return cursorResponse(defaultObjects.slice(0, 2), null, 'page2');
+          if (cursor === 'page2') return cursorResponse(defaultObjects.slice(2, 4), 'page2', 'page3');
+          return cursorResponse(defaultObjects.slice(4, 6), 'page3', null);
+        })
+        .times(3);
+
+      const { data } = await execute(list('case', { pageSize: 2 }))(state);
+
+      expect(limits).to.eql([2, 2, 2]);
+      expect(data.length).to.equal(6);
+    });
+
+    it('should stop at the limit and only request what is left on the last page', async () => {
+           const limits = [];
+
+      testServer
+        .intercept({ path: casePath, method: 'GET' })
+        .reply(200, req => {
+          limits.push(req.query?.limit);
+          if (!req.query?.cursor) {
+            return cursorResponse(defaultObjects.slice(0, 2), null, 'page2');
+          }
+          
+          const end = 2 + Number(req.query.limit);
+          return cursorResponse(defaultObjects.slice(2, end), 'page2', 'page3');
+        })
+        .times(2);
+
+      const { data } = await execute(list('case', { limit: 3, pageSize: 2 }))(state);
+
+      expect(limits).to.eql([2, 1]);
+      expect(data.map(c => c.case_id)).to.eql(['1', '2', '3']);
+    });
+
+    it('should not request another page when the limit is met exactly', async () => {
+      let callCount = 0;
+
+      testServer
+        .intercept({ path: casePath, method: 'GET' })
+        .reply(200, req => {
+          callCount++;
+          if (!req.query?.cursor) return cursorResponse(defaultObjects.slice(0, 2), null, 'page2');
+          return cursorResponse(defaultObjects.slice(2, 4), 'page2', 'page3');
+        })
+        .times(2);
+
+      const { data } = await execute(list('case', { limit: 4, pageSize: 2 }))(state);
+
+      expect(callCount).to.equal(2);
+      expect(data.length).to.equal(4);
+    });
+
+    it('should only request the limit when it is smaller than the pageSize', async () => {
+      const limits = [];
+
+      testServer
+        .intercept({ path: casePath, method: 'GET' })
+        .reply(200, req => {
+          limits.push(req.query?.limit);
+          return cursorResponse(defaultObjects.slice(0, 2), null, 'page2');
+        });
+
+      const { data } = await execute(list('case', { limit: 2, pageSize: 5 }))(state);
+
+      expect(limits).to.eql([2]);
+      expect(data.length).to.equal(2);
+    });
+
+    it('should not return more than the limit if the server sends extra records', async () => {
+      testServer
+        .intercept({ path: casePath, method: 'GET' })
+        .reply(200, () => cursorResponse(defaultObjects, null, null));
+
+      const { data } = await execute(list('case', { limit: 4, pageSize: 4 }))(state);
+
+      expect(data.length).to.equal(4);
+      expect(data.map(c => c.case_id)).to.eql(['1', '2', '3', '4']);
+    });
+
+    it('should only request what is left on offset-paginated responses', async () => {
+      const limits = [];
+
+      testServer
+        .intercept({
+          path: new RegExp(`/a/${domain}/api/case/v1`),
+          method: 'GET',
+        })
+        .reply(200, req => {
+          limits.push(req.query?.limit);
+          return paginatedResponse(req.query?.offset, req.query?.limit);
+        })
+        .times(3);
+
+      const { data } = await execute(
+        list('case', { apiVersion: 'v1', limit: 5, pageSize: 2 })
+      )(state);
+
+      expect(limits).to.eql([2, 2, 1]);
+      expect(data.length).to.equal(5);
+    });
+
+    it('should send other options as query params on every page', async () => {
+      const queries = [];
+
+      testServer
+        .intercept({ path: casePath, method: 'GET' })
+        .reply(200, req => {
+          queries.push(req.query);
+          if (!req.query?.cursor) return cursorResponse(defaultObjects.slice(0, 2), null, 'page2');
+          return cursorResponse(defaultObjects.slice(2, 4), 'page2', null);
+        })
+        .times(2);
+
+      await execute(
+        list('case', { pageSize: 2, case_type: 'household' })
+      )(state);
+
+      expect(queries.map(q => q.case_type)).to.eql(['household', 'household']);
+      expect(queries.map(q => q.limit)).to.eql([2, 2]);
+    });
+
+    it('should not send OpenFn options as query params', async () => {
+      let query;
+
+      testServer
+        .intercept({ path: casePath, method: 'GET' })
+        .reply(200, req => {
+          query = req.query;
+          return cursorResponse(defaultObjects.slice(0, 2), null, null);
+        });
+
+      await execute(
+        list('case', {
+          resultsKey: 'cases',
+          apiVersion: 'v2',
+          pageSize: 2,
+          headers: { 'x-test': 'yes' },
+          case_type: 'household',
+        })
+      )(state);
+
+      expect(query.case_type).to.equal('household');
+      for (const key of ['resultsKey', 'apiVersion', 'pageSize', 'headers']) {
+        expect(query, key).to.not.have.property(key);
+      }
+    });
+
+    it('should reject an invalid limit or pageSize', async () => {
+      for (const options of [
+        { limit: 0 },
+        { limit: -1 },
+        { pageSize: 0 },
+        { pageSize: 'abc' },
+      ]) {
+        const error = await execute(list('case', options))(state).catch(e => e);
+
+        expect(error.message, JSON.stringify(options)).to.match(
+          /Invalid (limit|pageSize)/
+        );
+      }
+    });
   });
 });
 

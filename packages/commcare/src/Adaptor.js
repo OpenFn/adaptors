@@ -27,9 +27,10 @@ function warnDeprecated(message) {
 /**
  * List Operation Options
  * @typedef {Object} ListOptions
- * @property {Object} [params] - HTTP query parameters passed through to CommCare
+ * @property {string} [resultsKey] - Key in the response body that holds the records. Auto-detected if not set
+ * @property {number} [limit] - Maximum total number of records to return. 
+ * @property {number} [pageSize] - Number of records to request from CommCare per page. 
  * @property {string} [apiVersion] - REST API version to use for the request. Falls back to v2 if not declared
- * @property {string|string[]} [resourceIds] - Resource IDs
  * @property {Object} [headers] - Additional HTTP request headers
  */
 
@@ -63,33 +64,27 @@ export function execute(...operations) {
   };
 }
 /**
- * List resources from CommCare, automatically paginating through the cursor
- * until all results are fetched or the `limit` in `params` is reached.
- * 
- * Uses the CommCare v2 API regardless of the `apiVersion` set in configuration,
- * as cursor-based pagination is only supported on v2.
+ * List resources from CommCare.
  * @public
  * @function
  * @example <caption>List all locations in the project</caption>
  * list('location');
- * 
- * @example <caption>List all cases in the project</caption>
- * list('case');
- * 
- * @example <caption>Get the first 1578 cases</caption>
- * list('case', { params: { limit: 1578 } });
- * 
+ * @example <caption>Get the first 1000 cases</caption>
+ * list('case', { limit: 1000 });
+ * @example <caption>Get the first 1001 cases, requesting 1000 per page (two requests)</caption>
+ * list('case', { limit: 1001, pageSize: 1000 });
+ *
  * @example <caption>Filter cases by type</caption>
- * list('case', { params: { case_type: 'household' } });
+ * list('case', { case_type: 'household' });
  * 
  * @example <caption>Fetch cases modified after a given timestamp</caption>
- * list('case', { params: { indexed_on_start: '2025-01-01T00:00:00' } });
+ * list('case', { indexed_on_start: '2025-01-01T00:00:00' });
  * 
  * @example <caption>List forms submitted by a specific user</caption>
- * list('form', { params: { user_id: '30517b8d62db4e37ab62c08ad94df10f' } });
+ * list('form', { user_id: '30517b8d62db4e37ab62c08ad94df10f' });
  * 
  * @example <caption>Explicitly set the results key</caption>
- * list('case', { resultsKey: 'cases', params: { limit: 100 } });
+ * list('case', { resultsKey: 'cases', limit: 100 });
  * 
  * @param {string} resourceType - The CommCare resource to list (e.g. `case`, `location`).
  * @param {ListOptions} options  - Configuration options for the request
@@ -99,8 +94,16 @@ export function execute(...operations) {
 export function list(resourceType, options = {}) {
   return async state => {
     const [resolvedResourceType, resolvedOptions] = expandReferences(state, resourceType, options);
+
+    const { resultsKey, apiVersion, limit, pageSize, headers, ...params } = resolvedOptions;
+
     const data = await util.requestWithPagination(state.configuration, resolvedResourceType, {
-      ...resolvedOptions,
+      resultsKey,
+      apiVersion,
+      limit,
+      pageSize,
+      headers,
+      params,
       parseAs: 'json'
     });
     const nextState = util.prepareNextState(state, data);
