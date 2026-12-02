@@ -2,9 +2,12 @@ import { composeNextState } from '@openfn/language-common';
 import {
   request as commonRequest,
   makeBasicAuthHeader,
-  logResponse
+  logResponse,
 } from '@openfn/language-common/util';
 import nodepath from 'node:path';
+
+export const REST_PREFIX = '/api/OpenELIS-Global/rest/';
+export const FHIR_PREFIX = '/api/OpenELIS-Global/fhir/';
 
 export const prepareNextState = (state, response) => {
   const { body, ...responseWithoutBody } = response;
@@ -19,12 +22,24 @@ export const prepareNextState = (state, response) => {
   };
 };
 
-export const request = (configuration = {}, method, path, options) => {
+const send = (
+  configuration = {},
+  method,
+  path,
+  options = {},
+  { prefix, contentType, defaultBody, keepUserHeaders }
+) => {
   const { baseUrl, username, password } = configuration;
-  let { body = {}, query = {}, headers = {}, parseAs = 'json' } = options;
+  let {
+    body = defaultBody,
+    query = {},
+    headers = {},
+    parseAs = 'json',
+  } = options;
 
   if (username && password) {
-    headers = makeBasicAuthHeader(username, password);
+    const auth = makeBasicAuthHeader(username, password);
+    headers = keepUserHeaders ? { ...headers, ...auth } : auth;
   }
 
   const opts = {
@@ -33,11 +48,38 @@ export const request = (configuration = {}, method, path, options) => {
     body,
     query,
     headers: {
-      'content-type': 'application/json',
+      'content-type': contentType,
+      ...(contentType === 'application/fhir+json' && {
+        accept: 'application/fhir+json',
+      }),
       ...headers,
     },
   };
-  const safePath = nodepath.join(`/api/OpenELIS-Global/rest/${path}`);
+  const safePath = nodepath.join(`${prefix}${path ?? ''}`);
 
-  return commonRequest(method, safePath, opts).then(logResponse)
+  return commonRequest(method, safePath, opts).then(logResponse);
 };
+
+/**
+ * Send a request to the OpenELIS REST API.
+ * @private
+ */
+export const restRequest = (configuration, method, path, options) =>
+  send(configuration, method, path, options, {
+    prefix: REST_PREFIX,
+    contentType: 'application/json',
+    defaultBody: {},
+    keepUserHeaders: false,
+  });
+
+/**
+ * Send a request to the OpenELIS FHIR API.
+ * @private
+ */
+export const fhirRequest = (configuration, method, path, options) =>
+  send(configuration, method, path, options, {
+    prefix: path ? FHIR_PREFIX : FHIR_PREFIX.replace(/\/$/, ''),
+    contentType: 'application/fhir+json',
+    defaultBody: undefined,
+    keepUserHeaders: true,
+  });
