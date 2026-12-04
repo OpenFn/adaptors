@@ -1,10 +1,15 @@
 import { expect } from 'chai';
 import { enableMockClient } from '@openfn/language-common/util';
 import { fhir } from '../src/index.js';
+import {
+  FHIR_ROOT as FHIR,
+  entriesOf,
+  jsonHeaders,
+  mockSearchServer,
+} from './helper.js';
 
 const baseUrl = 'https://fhir-tests.openelis-global.org';
 const testServer = enableMockClient(baseUrl);
-const jsonHeaders = { headers: { 'content-type': 'application/fhir+json' } };
 
 const state = {
   configuration: {
@@ -13,8 +18,6 @@ const state = {
     password: 'there',
   },
 };
-
-const FHIR = '/api/OpenELIS-Global/fhir';
 
 describe('fhir.get', () => {
   it('returns a single resource as-is', async () => {
@@ -36,143 +39,114 @@ describe('fhir.get', () => {
     expect(finalState.response.statusCode).to.eql(200);
   });
 
-  it('follows the next link and merges every page into one Bundle', async () => {
-    const nextUrl = `${baseUrl}${FHIR}?_getpages=abc&_getpagesoffset=1&_count=1&_bundletype=searchset`;
-    testServer
-      .intercept({
-        path: `${FHIR}/Patient`,
-        query: { _count: 1 },
-        method: 'GET',
-      })
-      .reply(
-        200,
-        {
-          resourceType: 'Bundle',
-          type: 'searchset',
-          total: 2,
-          link: [{ relation: 'next', url: nextUrl }],
-          entry: [{ resource: { id: 'p1' } }],
-        },
-        jsonHeaders
-      );
-    testServer
-      .intercept({
-        path: `${FHIR}?_getpages=abc&_getpagesoffset=1&_count=1&_bundletype=searchset`,
-        method: 'GET',
-      })
-      .reply(
-        200,
-        {
-          resourceType: 'Bundle',
-          type: 'searchset',
-          total: 2,
-          link: [{ relation: 'self', url: nextUrl }],
-          entry: [{ resource: { id: 'p2' } }],
-        },
-        jsonHeaders
-      );
-
-    const finalState = await fhir.get('Patient', { _count: 1 })(state);
-
-    expect(finalState.data).to.eql({
-      resourceType: 'Bundle',
-      type: 'searchset',
-      total: 2,
-      entry: [{ resource: { id: 'p1' } }, { resource: { id: 'p2' } }],
+  it('follows next links and merges every page into one Bundle', async () => {
+    const entries = entriesOf('Patient', 25);
+    const requests = mockSearchServer(testServer, entries, {
+      baseUrl,
+      path: 'Patient',
+      query: { _count: 10 },
+      pages: 3,
     });
-    expect(finalState.response.statusCode).to.eql(200);
+
+    const finalState = await fhir.get('Patient', { _count: 10 })(state);
+
+    expect(requests.length).to.eql(3);
+    expect(finalState.data.entry).to.eql(entries);
+    expect(finalState.data.total).to.eql(25);
+    expect(finalState.data.link).to.be.undefined;
+  });
+
+  it('makes one request when the results fit on one page', async () => {
+    const entries = entriesOf('Patient', 5);
+    const requests = mockSearchServer(testServer, entries, {
+      baseUrl,
+      path: 'Patient',
+      query: { _count: 10 },
+    });
+
+    const finalState = await fhir.get('Patient', { _count: 10 })(state);
+
+    expect(requests.length).to.eql(1);
+    expect(finalState.data.entry).to.eql(entries);
   });
 
   it('fetches a single page when _getpagesoffset is set', async () => {
-    const page = {
-      resourceType: 'Bundle',
-      link: [{ relation: 'next', url: `${baseUrl}${FHIR}?_getpages=abc&_getpagesoffset=2` }],
-      entry: [{ resource: { id: 'p2' } }],
-    };
-    testServer
-      .intercept({
-        path: `${FHIR}/Patient`,
-        query: { _count: 1, _getpagesoffset: 1 },
-        method: 'GET',
-      })
-      .reply(200, page, jsonHeaders);
+    const entries = entriesOf('Patient', 3);
+    const query = { _count: 1, _getpagesoffset: 1 };
+    const requests = mockSearchServer(testServer, entries, {
+      baseUrl,
+      path: 'Patient',
+      query,
+    });
 
-    const finalState = await fhir.get('Patient', {
-      _count: 1,
-      _getpagesoffset: 1,
-    })(state);
+    const finalState = await fhir.get('Patient', query)(state);
 
-    expect(finalState.data).to.eql(page);
+    expect(requests.length).to.eql(1);
+    expect(finalState.data.entry).to.eql([entries[1]]);
+    expect(finalState.data.link.find(l => l.relation === 'next')).to.exist;
   });
 
   it('throws if a later page fails', async () => {
-    testServer
-      .intercept({ path: `${FHIR}/Observation`, method: 'GET' })
-      .reply(
-        200,
-        {
-          resourceType: 'Bundle',
-          link: [{ relation: 'next', url: `${baseUrl}${FHIR}?_getpages=x&_getpagesoffset=1` }],
-          entry: [{ resource: { id: 'o1' } }],
-        },
-        jsonHeaders
-      );
-    testServer
-      .intercept({ path: `${FHIR}?_getpages=x&_getpagesoffset=1`, method: 'GET' })
-      .reply(500, { resourceType: 'OperationOutcome' }, jsonHeaders);
+    const requests = mockSearchServer(
+      testServer,
+      entriesOf('Observation', 3),
+      {
+        baseUrl,
+        path: 'Observation',
+        query: { _count: 1 },
+        pages: 2,
+        failOnPage: 2,
+      }
+    );
 
     let error;
     try {
-      await fhir.get('Observation')(state);
+      await fhir.get('Observation', { _count: 1 })(state);
     } catch (e) {
       error = e;
     }
-    expect(error).to.exist;
-    expect(error.statusCode ?? error.code).to.not.be.undefined;
+    expect(requests.length).to.eql(2);
+    expect(error?.statusCode).to.eql(500);
   });
 
   it('throws if a next link repeats', async () => {
-    const loopUrl = `${baseUrl}${FHIR}?_getpages=loop&_getpagesoffset=1`;
-    const page = {
-      resourceType: 'Bundle',
-      link: [{ relation: 'next', url: loopUrl }],
-      entry: [{ resource: { id: 'x' } }],
-    };
-    testServer
-      .intercept({ path: `${FHIR}/Encounter`, method: 'GET' })
-      .reply(200, page, jsonHeaders);
-    testServer
-      .intercept({ path: `${FHIR}?_getpages=loop&_getpagesoffset=1`, method: 'GET' })
-      .reply(200, page, jsonHeaders);
+    const requests = mockSearchServer(
+      testServer,
+      entriesOf('Encounter', 3),
+      {
+        baseUrl,
+        path: 'Encounter',
+        query: { _count: 1 },
+        pages: 2,
+        repeatNextLink: true,
+      }
+    );
 
     let error;
     try {
-      await fhir.get('Encounter')(state);
+      await fhir.get('Encounter', { _count: 1 })(state);
     } catch (e) {
       error = e;
     }
+    expect(requests.length).to.eql(2);
     expect(error?.message).to.match(/already followed/);
   });
 
   it('refuses a next link on another host', async () => {
-    testServer
-      .intercept({ path: `${FHIR}/Patient`, method: 'GET' })
-      .reply(
-        200,
-        {
-          resourceType: 'Bundle',
-          link: [{ relation: 'next', url: 'https://evil.example.com/fhir?page=2' }],
-          entry: [],
-        },
-        jsonHeaders
-      );
+    const requests = mockSearchServer(testServer, entriesOf('Patient', 3), {
+      baseUrl,
+      nextBaseUrl: 'https://evil.example.com',
+      path: 'Patient',
+      query: { _count: 1 },
+    });
 
     let error;
     try {
-      await fhir.get('Patient')(state);
+      await fhir.get('Patient', { _count: 1 })(state);
     } catch (e) {
       error = e;
     }
+    expect(requests.length).to.eql(1);
     expect(error?.message).to.match(/does not match the configured baseUrl/);
   });
 });
