@@ -27,7 +27,7 @@ These are rules for you to follow when generating code. They are constant across
 **DO NOT write them into the generated files.** No `INVARIANT:` comments, no "Docs:" or "API:" header blocks, no file-level banner comments restating these rules. Generated files should contain only normal code and JSDoc for the functions themselves.
 
 - `Utils.js`
-  - Must export a function named `request`
+  - Must export a request builder: `request`, or one per API (eg `restRequest` and `fhirRequest` when an adaptor talks to two APIs on one host)
   - Infrastructure/helpers ONLY; NO operational functions
   - To extend: wrap it (e.g., `requestWithRetry`)
 - `Adaptors.js`
@@ -170,7 +170,7 @@ Output file: qa-example-api.js (root directory)
 - QA tests run on app.openfn.org (live system)
 - QA files use promise chaining syntax: `.then().catch()`
 - QA files saved to root directory: `qa-<adaptor-name>.js`
-- Never rename `request` functions in Utils.js or Adaptors.js
+- Never rename `request` functions in Utils.js or Adaptors.js (exception: per-API builders in Utils.js, see File Invariants)
 - One function + one test is default unless operations specified
 ---
 
