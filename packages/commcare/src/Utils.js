@@ -10,7 +10,9 @@ export const buildUrl = (resource, domain, apiVersion, resourceId) => {
 
   const base = `/a/${domain}/api/${resource}`;
   if (!apiVersion) return base;
-  return resourceId ? `${base}/${apiVersion}/${resourceId}` : `${base}/${apiVersion}`;
+  return resourceId
+    ? `${base}/${apiVersion}/${resourceId}`
+    : `${base}/${apiVersion}`;
 };
 
 export const configureAuth = (auth, headers = {}) => {
@@ -72,10 +74,11 @@ export const DEFAULT_PAGE_SIZE = 1000;
 
 const isPositiveNumber = (name, value) => {
   if (!Number.isInteger(value) || value < 1) {
-    throw new Error(`Invalid ${name}: expected a positive integer, got ${value}`);
+    throw new Error(
+      `Invalid ${name}: expected a positive integer, got ${value}`,
+    );
   }
 };
-
 
 export async function requestWithPagination(configuration, path, options = {}) {
   const { domain } = configuration;
@@ -98,15 +101,16 @@ export async function requestWithPagination(configuration, path, options = {}) {
 
   while (true) {
     const remaining = limit === undefined ? Infinity : limit - results.length;
-    const requestLimit = Math.min(pageSize, remaining);
+    const nextPageSize = Math.min(pageSize, remaining);
 
     const { body = {} } = await request(configuration, url, {
       ...requestOptions,
       method: 'GET',
-      params: { ...params, ...pageParams, limit: requestLimit },
+      params: { ...params, ...pageParams, limit: nextPageSize },
     });
 
-    const key = resultsKey ?? Object.keys(body).find(key => Array.isArray(body[key]));
+    const key =
+      resultsKey ?? Object.keys(body).find(key => Array.isArray(body[key]));
     if (key) results.push(...body[key]);
 
     if (limit !== undefined && results.length >= limit) {
@@ -125,4 +129,4 @@ export async function requestWithPagination(configuration, path, options = {}) {
   }
 
   return results;
-};
+}
