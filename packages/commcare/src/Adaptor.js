@@ -6,7 +6,6 @@ import xlsx from 'xlsx';
 
 import * as util from './Utils.js';
 
-
 let hasWarnedDeprecated = false;
 function warnDeprecated(message) {
   if (!hasWarnedDeprecated) {
@@ -25,11 +24,11 @@ function warnDeprecated(message) {
  */
 
 /**
- * List Operation Options
+ * List Operation Options. Any keys not listed here will be appended to the request's query parameters.
  * @typedef {Object} ListOptions
  * @property {string} [resultsKey] - Key in the response body that holds the records. Auto-detected if not set
- * @property {number} [limit] - Maximum total number of records to return. 
- * @property {number} [pageSize] - Number of records to request from CommCare per page. 
+ * @property {number} [limit] - Maximum total number of records to return.
+ * @property {number} [pageSize] - Number of records to request from CommCare per page.
  * @property {string} [apiVersion] - REST API version to use for the request. Falls back to v2 if not declared
  * @property {Object} [headers] - Additional HTTP request headers
  */
@@ -76,49 +75,58 @@ export function execute(...operations) {
  *
  * @example <caption>Filter cases by type</caption>
  * list('case', { case_type: 'household' });
- * 
+ *
  * @example <caption>Fetch cases modified after a given timestamp</caption>
  * list('case', { indexed_on_start: '2025-01-01T00:00:00' });
- * 
+ *
  * @example <caption>List forms submitted by a specific user</caption>
  * list('form', { user_id: '30517b8d62db4e37ab62c08ad94df10f' });
- * 
+ *
  * @example <caption>Explicitly set the results key</caption>
  * list('case', { resultsKey: 'cases', limit: 100 });
- * 
+ *
  * @param {string} resourceType - The CommCare resource to list (e.g. `case`, `location`).
- * @param {ListOptions} options  - Configuration options for the request
+ * @param {ListOptions} options  - Request options and query parameters.
  * @state {CommcareHttpState}
  * @returns {Operation}
  */
 export function list(resourceType, options = {}) {
   return async state => {
-    const [resolvedResourceType, resolvedOptions] = expandReferences(state, resourceType, options);
+    const [resolvedResourceType, resolvedOptions] = expandReferences(
+      state,
+      resourceType,
+      options,
+    );
 
-    const { resultsKey, apiVersion, limit, pageSize, headers, ...params } = resolvedOptions;
+    const { resultsKey, apiVersion, limit, pageSize, headers, ...params } =
+      resolvedOptions;
 
-    const data = await util.requestWithPagination(state.configuration, resolvedResourceType, {
-      resultsKey,
-      apiVersion,
-      limit,
-      pageSize,
-      headers,
-      params,
-      parseAs: 'json'
-    });
+    const data = await util.requestWithPagination(
+      state.configuration,
+      resolvedResourceType,
+      {
+        resultsKey,
+        apiVersion,
+        limit,
+        pageSize,
+        headers,
+        params,
+        parseAs: 'json',
+      },
+    );
     const nextState = util.prepareNextState(state, data);
 
     return {
       ...nextState,
-      data
+      data,
     };
-  }
-};
+  };
+}
 /**
  * Fetch one or more resources from CommCare by ID. Accepts a single ID string
  * or an array of IDs; when an array is provided, requests are issued in
  * parallel and results are returned in the same order as the input.
- * 
+ *
  * @public
  * @function
  * @example <caption>Fetch a single case by ID</caption>
@@ -137,12 +145,12 @@ export function getResource(resourceType, id, options = {}) {
       state,
       resourceType,
       id,
-      options
+      options,
     );
 
     if (!resolvedId) {
       throw new Error(
-        "Please include at least a resource ID, e.g. getResource('case', 'abcd1245')"
+        "Please include at least a resource ID, e.g. getResource('case', 'abcd1245')",
       );
     }
 
@@ -151,21 +159,26 @@ export function getResource(resourceType, id, options = {}) {
     }
 
     const { domain, apiVersion = 'v2' } = state.configuration;
-    const url = util.buildUrl(resolvedResourceType, domain, apiVersion, resolvedId);
+    const url = util.buildUrl(
+      resolvedResourceType,
+      domain,
+      apiVersion,
+      resolvedId,
+    );
 
     const response = await util.request(state.configuration, url, {
       ...resolvedOptions,
       method: 'GET',
-      parseAs: 'json'
+      parseAs: 'json',
     });
 
     const nextState = util.prepareNextState(state, response.body ?? {});
     return {
       ...nextState,
-      data: response?.body
+      data: response?.body,
     };
-  }
-};
+  };
+}
 
 /**
  * Make a GET request to CommCare's legacy v0.5 API.
@@ -195,8 +208,8 @@ export function getResource(resourceType, id, options = {}) {
 export function get(path, params = {}, callback = s => s) {
   warnDeprecated(
     "DEPRECATION WARNING: get() only works with CommCare's legacy v0.5 API " +
-    '(/a/domain/api/v0.5/...). Use http.get() for current CommCare APIs. ' +
-    'get() will be removed in a future major version.',
+      '(/a/domain/api/v0.5/...). Use http.get() for current CommCare APIs. ' +
+      'get() will be removed in a future major version.',
   );
   return async state => {
     const { domain } = state.configuration;
@@ -290,8 +303,8 @@ export function get(path, params = {}, callback = s => s) {
 export function post(path, data, params = {}, callback = s => s) {
   warnDeprecated(
     "DEPRECATION WARNING: post() only works with CommCare's legacy v0.5 API " +
-    '(/a/domain/api/v0.5/...). Use http.post() for current CommCare APIs. ' +
-    'post() will be removed in a future major version.',
+      '(/a/domain/api/v0.5/...). Use http.post() for current CommCare APIs. ' +
+      'post() will be removed in a future major version.',
   );
   return async state => {
     const { domain } = state.configuration;
@@ -477,8 +490,8 @@ export function fetchReportData(reportId, params, postUrl) {
 export function request(method, path, body, params = {}) {
   warnDeprecated(
     'DEPRECATION WARNING: request() is designed around the legacy v0.5 API. ' +
-    'Use http.request() instead. ' +
-    'request() will be removed in a future major version.',
+      'Use http.request() instead. ' +
+      'request() will be removed in a future major version.',
   );
   return async state => {
     const [resolvedMethod, resolvedPath, resolvedBody, resolvedParams] =
