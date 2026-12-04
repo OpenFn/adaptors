@@ -1,7 +1,7 @@
 {
   "name": "@openfn/language-salesforce",
   "label": "Salesforce",
-  "version": "9.1.6",
+  "version": "9.1.7",
   "description": "OpenFn adaptor for Salesforce",
   "homepage": "https://docs.openfn.org",
   "exports": {
@@ -25,7 +25,7 @@
   "license": "LGPLv3",
   "repository": {
     "type": "git",
-    "url": "https://github.com/openfn/adaptors.git"
+    "url": "https://github.com/OpenFn/adaptors.git"
   },
   "files": [
     "dist/",

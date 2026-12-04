@@ -1,12 +1,12 @@
 {
   "name": "@openfn/language-openmrs",
   "label": "OpenMRS",
-  "version": "5.5.0",
+  "version": "5.5.2",
   "description": "OpenFn adaptor for OpenMRS",
   "homepage": "https://docs.openfn.org",
   "repository": {
     "type": "git",
-    "url": "https://github.com/openfn/adaptors.git"
+    "url": "https://github.com/OpenFn/adaptors.git"
   },
   "main": "dist/index.cjs",
   "scripts": {

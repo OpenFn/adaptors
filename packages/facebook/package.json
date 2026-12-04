@@ -1,7 +1,7 @@
 {
   "name": "@openfn/language-facebook",
   "label": "Facebook",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "An Language Package for Facebook Messenger API",
   "main": "dist/index.cjs",
   "scripts": {
@@ -34,7 +34,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/openfn/adaptors.git"
+    "url": "https://github.com/OpenFn/adaptors.git"
   },
   "type": "module",
   "exports": {

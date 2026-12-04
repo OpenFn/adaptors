@@ -33,8 +33,6 @@ communicate with external systems. These adaptors are used by
 - [asdf](https://github.com/asdf-vm/asdf) installed globally
 - `Node.js` and `pnpm` managed via asdf
 
-
-
 ### Setup
 
 ```bash
@@ -51,7 +49,8 @@ pnpm run setup
 
 ### Alternative: Using nvm instead of asdf
 
-If you prefer managing Node.js with [nvm](https://github.com/nvm-sh/nvm), this project includes a `.nvmrc` file for node version switching:
+If you prefer managing Node.js with [nvm](https://github.com/nvm-sh/nvm), this
+project includes a `.nvmrc` file for node version switching:
 
 ```bash
 # Use the Node.js version specified in .nvmrc
@@ -63,7 +62,6 @@ pnpm install
 pnpm build
 pnpm run setup
 ```
-
 
 ## Using Adaptors
 
@@ -142,7 +140,6 @@ for setup and usage instructions.
 ## Contributing
 
 1. **I want to contribute**: Choose your path:
-
    - To fix an existing issue: Browse
      [open issues](https://github.com/OpenFn/adaptors/issues)
    - To build a new adaptor: See [Build your adaptor](#build-your-adaptor)
@@ -170,7 +167,6 @@ to help you build your own adaptor.
    ```
 
 2. Add your logo images to `packages/<adaptor-name>/assets/`:
-
    - `rectangle.png` (512x190px)
    - `square.png` (256x256px)
 
@@ -222,8 +218,14 @@ in the wiki.
 
 ## Changesets
 
-Any submitted PRs should have an accompanying
-[changeset](https://github.com/changesets/changesets).
+Every submitted PR that changes one or more adaptors under `packages/` must have
+an accompanying [changeset](https://github.com/changesets/changesets) for each
+changed adaptor. A single changeset may target multiple adaptors. Repository
+tooling and top-level documentation changes do not require a changeset.
+
+The **Changeset required** GitHub check enforces this policy. It detects changed
+adaptors and verifies that every corresponding package appears in an added or
+modified changeset.
 
 - Create a new changeset with `pnpm changeset`. This will prompt you for the
   changes:
@@ -233,9 +235,14 @@ pnpm changeset
 ```
 
 > Follow the prompts to describe your changes. This will create a new changeset
-> file in the `.changesets` folder.
+> file in the `.changeset` folder.
 
 - Commit the changeset to the repo when you're ready.
+- Run `pnpm changeset:check` to verify changeset coverage before pushing.
+- Test, documentation, and development-only changes inside an adaptor directory
+  still count as adaptor changes. If such a change does not need a release, ask
+  a maintainer to apply the exact `no changeset required` label. Adding or
+  removing the label reruns the check.
 
 ## Versioning
 
@@ -246,15 +253,16 @@ pnpm changeset
 
 ## Releases
 
-Releases are automated via GitHub Actions when merging to `main`.
+Releases for existing adaptors are automated upon merging to `main`. GitHub
+Actions will build and test, publish to npm (using Trusted Publishing), tag the
+new versions, notify Slack and update the docs.
 
-Github Actions will:
+A brand new adaptor needs a one-off manual first release by a maintainer with
+npm access (`pnpm publish:new <adaptor> <otp>`).
 
-- Build and test (just in case)
-- Publish any new version numbers to npm
-- Generate and push tags for all new versions
-- Send a notification to slack
-- Update `docs/docs.json` with new markdown and update docs.openfn.org
+See the [Releases guide](https://github.com/OpenFn/adaptors/blob/main/wiki/releases.md)
+for the full process, including how Trusted Publishing works, how to trust a
+package, and what to do when publishing fails.
 
 ## Pre-releases
 

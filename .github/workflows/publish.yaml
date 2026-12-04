@@ -8,15 +8,23 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/create-github-app-token@v2
+        id: app-token
         with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+      - uses: actions/checkout@v6
+        with:
+          token: ${{ steps.app-token.outputs.token }}
           fetch-depth: 1
           fetch-tags: true
-      - uses: actions/setup-node@v3
+      - uses: pnpm/setup@v3
         with:
-          node-version: '22.20.0'
-      - uses: pnpm/action-setup@v6
+          cache: true
       - run: pnpm install --frozen-lockfile
       - name: Validate configuration schemas
         run: pnpm validate:schemas
@@ -24,10 +32,22 @@ jobs:
       - run: pnpm test:git
       - run: pnpm test
 
+      # Log every adaptor that will be published (dry run)
+      - name: List adaptors to publish
+        run: pnpm publish:list
+
+      - name: Get bot user id
+        id: bot-user
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          echo "id=$(gh api "/users/${{ steps.app-token.outputs.app-slug }}[bot]" --jq .id)" >> "$GITHUB_OUTPUT"
       - name: Setup GH user
-        run: git config user.name ${{ secrets.GH_USER }}
+        run: git config user.name '${{ steps.app-token.outputs.app-slug }}[bot]'
       - name: Setup GH email
-        run: git config user.email ${{ secrets.GH_EMAIL }}
+        run:
+          git config user.email '${{ steps.bot-user.outputs.id }}+${{
+          steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com'
 
       - name: Update changelog dates
         run: pnpm run changelog
@@ -43,19 +63,22 @@ jobs:
           if [ -n "$CHANGED" ]; then
             git add -A
             git commit -m "automation: update changelog dates [skip ci]"
-            git push
+            
+            # We push at the end of the job, if publish succeeds
           else
             echo "No changelog date changes to commit"
           fi
 
-      - run: pnpm config set "//registry.npmjs.org/:_authToken=${NPM_TOKEN}"
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
       - run:
           pnpm publish -r --report-summary --publish-branch main --access=public
 
       - run: pnpm changeset tag
-      - run: git push --tags
+
+      # Only push git changes once the publish has succeeded
+      - name: Push changelog commit and tags
+        run: |
+          git push
+          git push --tags
 
       - run: pnpm slack:notify
         env:

@@ -1,7 +1,7 @@
 {
   "name": "@openfn/language-hive",
   "label": "Apache HIVE",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "An Apache HIVE adaptor for OpenFn",
   "type": "module",
   "exports": {
@@ -40,7 +40,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/openfn/adaptors.git"
+    "url": "https://github.com/OpenFn/adaptors.git"
   },
   "types": "types/index.d.ts",
   "main": "dist/index.cjs"

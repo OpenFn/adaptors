@@ -1,6 +1,6 @@
 {
   "name": "@openfn/language-image-utils",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "OpenFn image-utils adaptor",
   "type": "module",
   "exports": {
@@ -41,7 +41,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/openfn/adaptors.git"
+    "url": "https://github.com/OpenFn/adaptors.git"
   },
   "types": "types/index.d.ts",
   "main": "dist/index.cjs"
