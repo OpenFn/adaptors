@@ -945,6 +945,66 @@ describe('list', () => {
       expect(data.length).to.equal(5);
     });
 
+    it('should return exactly the limit when the server max page size is smaller than the pageSize (cursor)', async () => {
+      const SERVER_MAX = 10;
+      const items = Array.from({ length: 20 }, (_, i) => ({ case_id: `${i + 1}` }));
+      const limits = [];
+
+      testServer
+        .intercept({ path: casePath, method: 'GET' })
+        .reply(200, req => {
+          limits.push(req.query?.limit);
+          const start = req.query?.cursor ? Number(req.query.cursor) : 0;
+          const size = Math.min(Number(req.query?.limit), SERVER_MAX);
+          const end = start + size;
+          return cursorResponse(
+            items.slice(start, end),
+            null,
+            end < items.length ? `${end}` : null
+          );
+        })
+        .times(2);
+
+      const { data } = await execute(list('case', { limit: 11 }))(state);
+
+      // default pageSize (1000) is capped to the limit, the server caps it again to 10
+      expect(limits).to.eql([11, 1]);
+      expect(data.length).to.equal(11);
+      expect(data.map(c => c.case_id)).to.eql(
+        items.slice(0, 11).map(c => c.case_id)
+      );
+    });
+
+    it('should return exactly the limit when the server max page size is smaller than the pageSize (offset)', async () => {
+      const SERVER_MAX = 10;
+      const items = Array.from({ length: 20 }, (_, i) => ({ case_id: `${i + 1}` }));
+      const offsets = [];
+
+      testServer
+        .intercept({
+          path: new RegExp(`/a/${domain}/api/case/v1`),
+          method: 'GET',
+        })
+        .reply(200, req => {
+          const offset = Number(req.query?.offset ?? 0);
+          const size = Math.min(Number(req.query?.limit), SERVER_MAX);
+          offsets.push(offset);
+          return paginatedResponse(offset, size, items);
+        })
+        .times(2);
+
+      const { data } = await execute(
+        list('case', { apiVersion: 'v1', limit: 11, pageSize: 1000 })
+      )(state);
+
+      // the offset must advance by what the server actually returned (10), not by pageSize
+      expect(offsets).to.eql([0, 10]);
+      expect(data.length).to.equal(11);
+      expect(data.map(c => c.case_id)).to.eql(
+        items.slice(0, 11).map(c => c.case_id)
+      );
+    });
+
     it('should send other options as query params on every page', async () => {
       const queries = [];
 
