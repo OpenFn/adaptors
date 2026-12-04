@@ -6,6 +6,10 @@
 <dt>
     <a href="#get">get(path, [params], [callback])</a></dt>
 <dt>
+    <a href="#getresource">getResource(resourceType, id, [options])</a></dt>
+<dt>
+    <a href="#list">list(resourceType, options)</a></dt>
+<dt>
     <a href="#post">post(path, data, [params], [callback])</a></dt>
 <dt>
     <a href="#request">request(method, path, body, params)</a></dt>
@@ -226,6 +230,93 @@ get("/case", {}, (state) => {
   state.cases.push(...state.data) // adds all cases to the cases array
   return state;
 })
+```
+
+* * *
+
+### getResource
+
+<p><code>getResource(resourceType, id, [options]) ⇒ Operation</code></p>
+
+
+Fetch one or more resources from CommCare by ID. Accepts a single ID string
+or an array of IDs; when an array is provided, requests are issued in
+parallel and results are returned in the same order as the input.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| resourceType | <code>string</code> | The CommCare resource to fetch (e.g. `case`, `location`). |
+| id | <code>string</code> \| <code>Array.&lt;string&gt;</code> | Resource ID, or array of IDs to fetch in parallel. |
+| [options] | [<code>GetResourceOptions</code>](#getresourceoptions) | Configuration options for the request. |
+
+This operation writes the following keys to state:
+
+| State Key | Description |
+| --- | --- |
+| data | The response body (as JSON) |
+| response | The HTTP response from the CommCare server (excluding the body) |
+| references | An array of all previous data objects used in the Job |
+
+**Example:** Fetch a single case by ID
+```js
+getResource('case', '30517b8d62db4e37ab62c08ad94df10f');
+```
+**Example:** Fetch an array of case IDs
+```js
+getResource('case', ['abc', 'def', 'ghi', 'jkl']);
+```
+
+* * *
+
+### list
+
+<p><code>list(resourceType, options) ⇒ Operation</code></p>
+
+
+List resources from CommCare.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| resourceType | <code>string</code> | The CommCare resource to list (e.g. `case`, `location`). |
+| options | [<code>ListOptions</code>](#listoptions) | Request options and query parameters. |
+
+This operation writes the following keys to state:
+
+| State Key | Description |
+| --- | --- |
+| data | The response body (as JSON) |
+| response | The HTTP response from the CommCare server (excluding the body) |
+| references | An array of all previous data objects used in the Job |
+
+**Example:** List all locations in the project
+```js
+list('location');
+```
+**Example:** Get the first 1000 cases
+```js
+list('case', { limit: 1000 });
+```
+**Example:** Get the first 1001 cases, requesting 1000 per page (two requests)
+```js
+list('case', { limit: 1001, pageSize: 1000 });
+```
+**Example:** Filter cases by type
+```js
+list('case', { case_type: 'household' });
+```
+**Example:** Fetch cases modified after a given timestamp
+```js
+list('case', { indexed_on_start: '2025-01-01T00:00:00' });
+```
+**Example:** List forms submitted by a specific user
+```js
+list('form', { user_id: '30517b8d62db4e37ab62c08ad94df10f' });
+```
+**Example:** Explicitly set the results key
+```js
+list('case', { resultsKey: 'cases', limit: 100 });
 ```
 
 * * *
@@ -484,4 +575,39 @@ http.request('GET', 'case/v1');
 
 * * *
 
+
+##  Interfaces
+
+### GetResourceOptions
+
+Options provided to the `getResource()` operation.
+
+
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| [params] | <code>Object</code> | HTTP query parameters passed through to CommCare. |
+| [headers] | <code>Object</code> | Additional HTTP request headers. |
+
+
+* * *
+
+### ListOptions
+
+List Operation Options. Any keys not listed here will be appended to the request's query parameters.
+
+
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| [resultsKey] | <code>string</code> | Key in the response body that holds the records. Auto-detected if not set |
+| [limit] | <code>number</code> | Maximum total number of records to return. |
+| [pageSize] | <code>number</code> | Number of records to request from CommCare per page. |
+| [apiVersion] | <code>string</code> | REST API version to use for the request. Falls back to v2 if not declared |
+| [headers] | <code>Object</code> | Additional HTTP request headers |
+
+
+* * *
 
