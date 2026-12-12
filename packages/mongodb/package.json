@@ -22,7 +22,7 @@
   ],
   "dependencies": {
     "@openfn/language-common": "workspace:*",
-    "mongodb": "^3.7.3"
+    "mongodb": "^7.9.0"
   },
   "devDependencies": {
     "assertion-error": "^1.1.0",
