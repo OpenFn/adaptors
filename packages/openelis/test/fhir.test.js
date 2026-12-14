@@ -54,6 +54,7 @@ describe('fhir.get', () => {
     expect(finalState.data.entry).to.eql(entries);
     expect(finalState.data.total).to.eql(25);
     expect(finalState.data.link).to.be.undefined;
+    expect(finalState.response.statusCode).to.eql(200);
   });
 
   it('makes one request when the results fit on one page', async () => {
@@ -132,22 +133,20 @@ describe('fhir.get', () => {
     expect(error?.message).to.match(/already followed/);
   });
 
-  it('refuses a next link on another host', async () => {
-    const requests = mockSearchServer(testServer, entriesOf('Patient', 3), {
+  it('sends a next link on another host to the configured baseUrl', async () => {
+    const entries = entriesOf('Patient', 3);
+    const requests = mockSearchServer(testServer, entries, {
       baseUrl,
-      nextBaseUrl: 'https://evil.example.com',
+      nextBaseUrl: 'https://internal-hostname:8443',
       path: 'Patient',
       query: { _count: 1 },
+      pages: 3,
     });
 
-    let error;
-    try {
-      await fhir.get('Patient', { _count: 1 })(state);
-    } catch (e) {
-      error = e;
-    }
-    expect(requests.length).to.eql(1);
-    expect(error?.message).to.match(/does not match the configured baseUrl/);
+    const finalState = await fhir.get('Patient', { _count: 1 })(state);
+
+    expect(requests.length).to.eql(3);
+    expect(finalState.data.entry).to.eql(entries);
   });
 });
 

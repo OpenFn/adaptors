@@ -14,16 +14,11 @@ import * as util from './Utils.js';
 const nextLinkOf = bundle =>
   bundle?.link?.find(link => link.relation === 'next')?.url;
 
-// Turn a Next link into a path + query on the configured baseUrl, so that
-// credentials are never sent to a host other than the one configured.
+// Reuse only the path and query of a Next link, and send them to the
+// configured baseUrl, so credentials never go to a host the link names (eg an
+// internal or proxied hostname).
 const parseNextLink = (nextUrl, baseUrl) => {
   const url = new URL(nextUrl, baseUrl);
-  const base = new URL(baseUrl);
-  if (url.origin !== base.origin) {
-    throw new Error(
-      `FHIR next link ${nextUrl} does not match the configured baseUrl origin ${base.origin}`
-    );
-  }
 
   const fhirRoot = util.FHIR_PREFIX.replace(/\/$/, '');
   if (!url.pathname.startsWith(fhirRoot)) {
