@@ -2,12 +2,26 @@ import { composeNextState } from '@openfn/language-common';
 import {
   request as commonRequest,
   makeBasicAuthHeader,
-  logResponse,
 } from '@openfn/language-common/util';
 import nodepath from 'node:path';
 
 export const REST_PREFIX = '/api/OpenELIS-Global/rest/';
 export const FHIR_PREFIX = '/api/OpenELIS-Global/fhir/';
+
+// Like common's logResponse, but still logs a request that took 0ms
+// (common treats a duration of 0 as missing and skips it).
+export const logResponse = response => {
+  const { method, url, statusCode, duration, query } = response;
+
+  if (method && url && statusCode && duration !== undefined) {
+    const urlWithQuery = Object.keys(query || {}).length
+      ? `${url}?${new URLSearchParams(query).toString()}`
+      : url;
+    console.log(`${method} ${urlWithQuery} - ${statusCode} in ${duration}ms`);
+  }
+
+  return response;
+};
 
 export const prepareNextState = (state, response) => {
   const { body, ...responseWithoutBody } = response;

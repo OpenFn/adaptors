@@ -11,6 +11,13 @@ import * as util from './Utils.js';
  * @property {string} parseAs - Parse the response body as json, text or stream. Defaults to json.
  */
 
+const logPage = (page, bundle, merged) =>
+  console.log(
+    `Fetched page ${page}: ${bundle?.entry?.length ?? 0} entries (${
+      merged.entry.length
+    } total)`
+  );
+
 const nextLinkOf = bundle =>
   bundle?.link?.find(link => link.relation === 'next')?.url;
 
@@ -75,6 +82,9 @@ export function get(path, query = {}) {
     }
 
     const merged = { ...firstBody, entry: [...(firstBody.entry ?? [])] };
+    let page = 1;
+    logPage(page, firstBody, merged);
+
     const followed = new Set();
     let nextUrl = nextLinkOf(firstBody);
 
@@ -87,12 +97,12 @@ export function get(path, query = {}) {
       followed.add(nextUrl);
 
       const next = parseNextLink(nextUrl, configuration.baseUrl);
-      console.log(`Fetched ${merged.entry.length} entries so far, fetching next page`);
       response = await util.fhirRequest(configuration, 'GET', next.path, {
         query: next.query,
       });
 
       merged.entry.push(...(response.body?.entry ?? []));
+      logPage(++page, response.body, merged);
       nextUrl = nextLinkOf(response.body);
     }
 
