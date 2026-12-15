@@ -39,7 +39,7 @@ export function get(path, options) {
   return async state => {
     const [resolvedPath, resolvedOptions] = expandReferences(state, path, options);
 
-    const response = await util.request(
+    const response = await util.restRequest(
       state.configuration,
       'GET',
       resolvedPath,
@@ -152,7 +152,7 @@ export function post(path, body, options) {
       body,
       options
     );
-    const response = await util.request(
+    const response = await util.restRequest(
       state.configuration,
       'POST',
       resolvedPath,
@@ -224,7 +224,7 @@ export function request(method, path, body, options = {}) {
     const [resolvedMethod, resolvedPath, resolvedBody, resolvedoptions] =
       expandReferences(state, method, path, body, options);
 
-    const response = await util.request(
+    const response = await util.restRequest(
       state.configuration,
       resolvedMethod,
       resolvedPath,
