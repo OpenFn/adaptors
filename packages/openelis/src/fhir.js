@@ -124,26 +124,28 @@ export function get(path, query = {}) {
  * Create a resource with a POST request to the OpenELIS FHIR API.
  * @example <caption>Create an observation</caption>
  * fhir.create('Observation', state => state.data.observation);
+ * @example <caption>Create an observation with a custom header</caption>
+ * fhir.create('Observation', state => state.data.observation, {
+ *   headers: { Prefer: 'return=representation' },
+ * });
  * @function
  * @public
  * @param {string} path - Resource type, eg `Observation`
  * @param {object} resource - The FHIR resource to create
+ * @param {FhirRequestOptions} [options] - Optional request options, eg extra headers
  * @returns {Operation}
  * @state {FhirState}
  */
-export function create(path, resource) {
+export function create(path, resource, options = {}) {
   return async state => {
-    const [resolvedPath, resolvedResource] = expandReferences(
-      state,
-      path,
-      resource
-    );
+    const [resolvedPath, resolvedResource, resolvedOptions] =
+      expandReferences(state, path, resource, options);
 
     const response = await util.fhirRequest(
       state.configuration,
       'POST',
       resolvedPath,
-      { body: resolvedResource }
+      { ...resolvedOptions, body: resolvedResource }
     );
 
     return util.prepareNextState(state, response);
@@ -155,26 +157,28 @@ export function create(path, resource) {
  * resource id in the path.
  * @example <caption>Update a patient</caption>
  * fhir.update('Patient/123', state => state.data.patient);
+ * @example <caption>Update a patient with a custom header</caption>
+ * fhir.update('Patient/123', state => state.data.patient, {
+ *   headers: { 'If-Match': 'W/"1"' },
+ * });
  * @function
  * @public
  * @param {string} path - Resource type and id, eg `Patient/123`
  * @param {object} resource - The full FHIR resource to save
+ * @param {FhirRequestOptions} [options] - Optional request options, eg extra headers
  * @returns {Operation}
  * @state {FhirState}
  */
-export function update(path, resource) {
+export function update(path, resource, options = {}) {
   return async state => {
-    const [resolvedPath, resolvedResource] = expandReferences(
-      state,
-      path,
-      resource
-    );
+    const [resolvedPath, resolvedResource, resolvedOptions] =
+      expandReferences(state, path, resource, options);
 
     const response = await util.fhirRequest(
       state.configuration,
       'PUT',
       resolvedPath,
-      { body: resolvedResource }
+      { ...resolvedOptions, body: resolvedResource }
     );
 
     return util.prepareNextState(state, response);

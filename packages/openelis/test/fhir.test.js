@@ -170,6 +170,28 @@ describe('fhir.create', () => {
     expect(finalState.data.id).to.eql('o1');
     expect(finalState.response.statusCode).to.eql(201);
   });
+
+  it('sends extra headers from options', async () => {
+    const observation = { resourceType: 'Observation', status: 'final' };
+    testServer
+      .intercept({
+        path: `${FHIR}/Observation`,
+        method: 'POST',
+        headers: {
+          'content-type': 'application/fhir+json',
+          prefer: 'return=representation',
+          Authorization: 'Basic aGVsbG86dGhlcmU=',
+        },
+        body: JSON.stringify(observation),
+      })
+      .reply(201, { ...observation, id: 'o2' }, jsonHeaders);
+
+    const finalState = await fhir.create('Observation', observation, {
+      headers: { prefer: 'return=representation' },
+    })(state);
+
+    expect(finalState.data.id).to.eql('o2');
+  });
 });
 
 describe('fhir.update', () => {
@@ -187,6 +209,24 @@ describe('fhir.update', () => {
 
     expect(finalState.data).to.eql(patient);
     expect(finalState.response.statusCode).to.eql(200);
+  });
+
+  it('sends extra headers from options', async () => {
+    const patient = { resourceType: 'Patient', id: '123', active: true };
+    testServer
+      .intercept({
+        path: `${FHIR}/Patient/123`,
+        method: 'PUT',
+        headers: { 'if-match': 'W/"1"' },
+        body: JSON.stringify(patient),
+      })
+      .reply(200, patient, jsonHeaders);
+
+    const finalState = await fhir.update('Patient/123', patient, {
+      headers: { 'if-match': 'W/"1"' },
+    })(state);
+
+    expect(finalState.data).to.eql(patient);
   });
 });
 
