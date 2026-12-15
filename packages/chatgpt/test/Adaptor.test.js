@@ -11,7 +11,7 @@ describe('prompt', () => {
       chat: {
         completions: {
           create: ({ model, messages }) => {
-            expect(model).to.eql('o3-mini-2025-01-31');
+            expect(model).to.eql('gpt-5.6-sol');
             expect(messages).to.eql([
               { role: 'user', content: 'Write a poem about surfing.' },
             ]);
@@ -32,6 +32,31 @@ describe('prompt', () => {
     setMockClient(mock)
 
     const finalState = await prompt('Write a poem about surfing.')(state);
+
+    expect(finalState.data).to.eql(testData.response);
+  });
+
+  it('allows overriding the default model via options', async () => {
+    const mock = {
+      chat: {
+        completions: {
+          create: ({ model, messages }) => {
+            expect(model).to.eql('gpt-5.6-terra');
+            expect(messages).to.eql([
+              { role: 'user', content: 'Hello' },
+            ]);
+
+            return testData.response;
+          },
+        },
+      },
+    };
+
+    setMockClient(mock);
+
+    const finalState = await prompt('Hello', { model: 'gpt-5.6-terra' })({
+      configuration: { apiKey: 'secret' },
+    });
 
     expect(finalState.data).to.eql(testData.response);
   });
