@@ -3,6 +3,22 @@ This adaptor exports the following namespaced functions:
 
 <dl>
 <dt>
+    <a href="#fhir_create">fhir.create(path, resource, [options])</a>
+</dt>
+
+<dt>
+    <a href="#fhir_get">fhir.get(path, [query])</a>
+</dt>
+
+<dt>
+    <a href="#fhir_request">fhir.request(method, path, [body], [options])</a>
+</dt>
+
+<dt>
+    <a href="#fhir_update">fhir.update(path, resource, [options])</a>
+</dt>
+
+<dt>
     <a href="#http_get">http.get(path, options)</a>
 </dt>
 
@@ -75,6 +91,162 @@ This adaptor exports the following from common:
 <dt>
     <a href="/adaptors/packages/common-docs#util">util</a>
 </dt></dl>
+
+
+## fhir
+
+These functions belong to the fhir namespace.
+### fhir.create {#fhir_create}
+
+<p><code>create(path, resource, [options]) ⇒ Operation</code></p>
+
+
+Create a resource with a POST request to the OpenELIS FHIR API.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| path | <code>string</code> | Resource type, eg `Observation` |
+| resource | <code>object</code> | The FHIR resource to create |
+| [options] | [<code>FhirRequestOptions</code>](#fhirrequestoptions) | Optional request options, eg extra headers |
+
+This operation writes the following keys to state:
+
+| State Key | Description |
+| --- | --- |
+| data | the parsed response body. For an auto-paginated search, a single Bundle holding the entries of every page, with no `link` |
+| response | the response from the FHIR server (headers, statusCode, etc), excluding the body. For a paginated search, the response of the last page |
+| references | an array of all previous data objects used in the Job |
+
+**Example:** Create an observation
+```js
+fhir.create('Observation', state => state.data.observation);
+```
+**Example:** Create an observation with a custom header
+```js
+fhir.create('Observation', state => state.data.observation, {
+  headers: { Prefer: 'return=representation' },
+});
+```
+
+* * *
+
+
+### fhir.get {#fhir_get}
+
+<p><code>get(path, [query]) ⇒ Operation</code></p>
+
+
+Make a GET request to the OpenELIS FHIR API. Searches are auto-paginated:
+every page is fetched by following the Bundle's `next` link, and all
+entries are merged into a single Bundle in `state.data`. Pass
+`_getpagesoffset` to fetch one specific page instead. Responses that are
+not a Bundle (eg a single resource or `metadata`) are returned as-is.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| path | <code>string</code> | Path to the resource, eg `Patient` or `Patient/123` |
+| [query] | <code>object</code> | [FHIR search parameters](https://www.hl7.org/fhir/R4/search.html), passed through as written |
+
+This operation writes the following keys to state:
+
+| State Key | Description |
+| --- | --- |
+| data | the parsed response body. For an auto-paginated search, a single Bundle holding the entries of every page, with no `link` |
+| response | the response from the FHIR server (headers, statusCode, etc), excluding the body. For a paginated search, the response of the last page |
+| references | an array of all previous data objects used in the Job |
+
+**Example:** Get all patients updated since a date
+```js
+fhir.get('Patient', {
+  _lastUpdated: 'gt2026-11-01T00:00:00Z',
+  _sort: '_lastUpdated',
+  _count: 50,
+});
+```
+**Example:** Get a single patient by id
+```js
+fhir.get('Patient/123');
+```
+**Example:** Get a single page of observations, without auto-pagination
+```js
+fhir.get('Observation', { _count: 50, _getpagesoffset: 100 });
+```
+
+* * *
+
+
+### fhir.request {#fhir_request}
+
+<p><code>request(method, path, [body], [options]) ⇒ Operation</code></p>
+
+
+Make any HTTP request to the OpenELIS FHIR API. Does not auto-paginate.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| method | <code>string</code> | HTTP method to use |
+| path | <code>string</code> | Path to the resource |
+| [body] | <code>object</code> | Request body |
+| [options] | [<code>FhirRequestOptions</code>](#fhirrequestoptions) | Optional request options |
+
+This operation writes the following keys to state:
+
+| State Key | Description |
+| --- | --- |
+| data | the parsed response body. For an auto-paginated search, a single Bundle holding the entries of every page, with no `link` |
+| response | the response from the FHIR server (headers, statusCode, etc), excluding the body. For a paginated search, the response of the last page |
+| references | an array of all previous data objects used in the Job |
+
+**Example:** Delete an observation
+```js
+fhir.request('DELETE', 'Observation/123');
+```
+**Example:** Read the server's capability statement
+```js
+fhir.request('GET', 'metadata');
+```
+
+* * *
+
+
+### fhir.update {#fhir_update}
+
+<p><code>update(path, resource, [options]) ⇒ Operation</code></p>
+
+
+Update a resource with a PUT request to the OpenELIS FHIR API. Include the
+resource id in the path.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| path | <code>string</code> | Resource type and id, eg `Patient/123` |
+| resource | <code>object</code> | The full FHIR resource to save |
+| [options] | [<code>FhirRequestOptions</code>](#fhirrequestoptions) | Optional request options, eg extra headers |
+
+This operation writes the following keys to state:
+
+| State Key | Description |
+| --- | --- |
+| data | the parsed response body. For an auto-paginated search, a single Bundle holding the entries of every page, with no `link` |
+| response | the response from the FHIR server (headers, statusCode, etc), excluding the body. For a paginated search, the response of the last page |
+| references | an array of all previous data objects used in the Job |
+
+**Example:** Update a patient
+```js
+fhir.update('Patient/123', state => state.data.patient);
+```
+**Example:** Update a patient with a custom header
+```js
+fhir.update('Patient/123', state => state.data.patient, {
+  headers: { 'If-Match': 'W/"1"' },
+});
+```
+
+* * *
 
 
 ## http
@@ -301,6 +473,38 @@ http.request('POST', 'PatientManagement', {
 
 
 ##  Interfaces
+
+### FhirRequestOptions
+
+Options provided to a FHIR request
+
+
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| query | <code>object</code> | An object of query parameters to be encoded into the URL. |
+| headers | <code>object</code> | An object of headers to append to the request. Overrides the default `application/fhir+json` content-type and accept headers. |
+| parseAs | <code>string</code> | Parse the response body as json, text or stream. Defaults to json. |
+
+
+* * *
+
+### FhirState
+
+State object returned by FHIR operations
+
+
+**Properties**
+
+| Name | Description |
+| --- | --- |
+| data | the parsed response body. For an auto-paginated search, a single Bundle holding the entries of every page, with no `link` |
+| response | the response from the FHIR server (headers, statusCode, etc), excluding the body. For a paginated search, the response of the last page |
+| references | an array of all previous data objects used in the Job |
+
+
+* * *
 
 ### HttpState
 

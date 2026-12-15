@@ -107899,8 +107899,228 @@
     "source": "@openfn/language-common"
   }
 ],
-{"name":"openelis","adaptor":"@openfn/language-openelis","version":"1.1.4","docs":"\"\\nThis adaptor exports the following namespaced functions:\\n\\n<dl>\\n<dt>\\n    <a href=\\\"#http_get\\\">http.get(path, options)</a>\\n</dt>\\n\\n<dt>\\n    <a href=\\\"#http_post\\\">http.post(path, body, options)</a>\\n</dt>\\n\\n<dt>\\n    <a href=\\\"#http_request\\\">http.request(method, path, body, options)</a>\\n</dt>\\n</dl>\\n\\n\\nThis adaptor exports the following from common:\\n<dl>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#as\\\">as()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#combine\\\">combine()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#cursor\\\">cursor()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#datapath\\\">dataPath()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#datavalue\\\">dataValue()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#datefns\\\">dateFns</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#each\\\">each()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#field\\\">field()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#fields\\\">fields()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#fn\\\">fn()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#fnif\\\">fnIf()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#group\\\">group()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#lastreferencevalue\\\">lastReferenceValue()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#log\\\">log()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#map\\\">map()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#merge\\\">merge()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#scrubemojis\\\">scrubEmojis()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#sourcevalue\\\">sourceValue()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#util\\\">util</a>\\n</dt></dl>\\n\\n\\n## http\\n\\nThese functions belong to the http namespace.\\n### http.get {#http_get}\\n\\n<p><code>get(path, options) ⇒ Operation</code></p>\\n\\n\\nMake a GET request to an OpenELIS instance\\n\\n\\n| Param | Type | Description |\\n| --- | --- | --- |\\n| path | <code>string</code> | Path to resource |\\n| options | [<code>RequestOptions</code>](#requestoptions) | Optional request options |\\n\\nThis operation writes the following keys to state:\\n\\n| State Key | Description |\\n| --- | --- |\\n| data | the parsed response body |\\n| response | the response from the HTTP server, including headers, statusCode, body, etc |\\n| references | an array of all previous data objects used in the Job |\\n\\n**Example:** Get all orders in progress\\n```js\\nhttp.get('home-dashboard/ORDERS_IN_PROGRESS');\\n```\\n**Example:** Get all orders ready for validation\\n```js\\nhttp.get('home-dashboard/ORDERS_READY_FOR_VALIDATION');\\n```\\n**Example:** Get all the reasons why a lab order could be referred\\n```js\\nhttp.get('referral-reasons');\\n```\\n\\n* * *\\n\\n\\n### http.post {#http_post}\\n\\n<p><code>post(path, body, options) ⇒ Operation</code></p>\\n\\n\\nMake a POST request to an OpenELIS instance\\n\\n\\n| Param | Type | Description |\\n| --- | --- | --- |\\n| path | <code>string</code> | Path to resource |\\n| body | <code>object</code> | Object which will be attached to the POST body |\\n| options | [<code>RequestOptions</code>](#requestoptions) | Optional request options |\\n\\nThis operation writes the following keys to state:\\n\\n| State Key | Description |\\n| --- | --- |\\n| data | the parsed response body |\\n| response | the response from the HTTP server, including headers, statusCode, body, etc |\\n| references | an array of all previous data objects used in the Job |\\n\\n**Example:** Validate results for a lab order\\n```js\\nhttp.post('AccessionValidation', {\\n    \\\"formName\\\": \\\"ResultValidationForm\\\",\\n    \\\"formMethod\\\": \\\"POST\\\",\\n    \\\"cancelAction\\\": \\\"Home\\\",\\n    \\\"submitOnCancel\\\": false,\\n    \\\"cancelMethod\\\": \\\"POST\\\",\\n    \\\"searchFinished\\\": true,\\n    \\\"paging\\\": {\\n        \\\"totalPages\\\": \\\"1\\\",\\n        \\\"currentPage\\\": \\\"1\\\",\\n        \\\"searchTermToPage\\\": [\\n            {\\n                \\\"id\\\": \\\"25RSH00005L\\\",\\n                \\\"value\\\": \\\"1\\\"\\n            }\\n        ]\\n    },\\n    \\\"currentDate\\\": \\\"\\\",\\n    \\\"resultList\\\": [\\n        {\\n            \\\"id\\\": 4,\\n            <more details>\\n        }\\n    ],\\n    \\\"testSection\\\": \\\"\\\",\\n    \\\"accessionNumber\\\": \\\"25RSH00005L\\\",\\n    \\\"testDate\\\": \\\"\\\",\\n    \\\"testName\\\": \\\"\\\",\\n    \\\"testSections\\\": [\\n        {\\n            \\\"id\\\": \\\"56\\\",\\n            \\\"value\\\": \\\"Biochemistry\\\"\\n        }\\n    ],\\n    \\\"testSectionsByName\\\": [\\n        {\\n            \\\"id\\\": \\\"56\\\",\\n            \\\"value\\\": \\\"Biochemistry\\\"\\n        }\\n    ],\\n    \\\"displayTestSections\\\": true\\n});\\n```\\n**Example:** Add results to an order\\n```js\\nhttp.post('LogbookResults', {\\n    \\\"formName\\\": \\\"LogbookResultsForm\\\",\\n    \\\"formMethod\\\": \\\"POST\\\",\\n    \\\"cancelAction\\\": \\\"Home\\\",\\n    \\\"submitOnCancel\\\": false,\\n    \\\"cancelMethod\\\": \\\"POST\\\",\\n    \\\"paging\\\": {\\n        \\\"totalPages\\\": \\\"1\\\",\\n        \\\"currentPage\\\": \\\"1\\\",\\n        \\\"searchTermToPage\\\": [\\n            {\\n                \\\"id\\\": \\\"DEV01260000000000003\\\",\\n                \\\"value\\\": \\\"1\\\"\\n            }\\n        ]\\n    },\\n    \\\"accessionNumber\\\": \\\"DEV01260000000000003\\\",\\n    \\\"singlePatient\\\": false,\\n    \\\"currentDate\\\": \\\"09/02/2026\\\",\\n    \\\"displayTestMethod\\\": true,\\n    \\\"displayTestKit\\\": false,\\n    \\\"testResult\\\": [\\n        {\\n            \\\"id\\\": \\\"0\\\",\\n            <more details>\\n        }\\n    ],\\n    \\\"inventoryItems\\\": [],\\n    \\\"hivKits\\\": [],\\n    \\\"syphilisKits\\\": [],\\n    \\\"type\\\": \\\"\\\",\\n    \\\"displayMethods\\\": true,\\n    \\\"testSectionId\\\": \\\"\\\",\\n    \\\"displayTestSections\\\": true,\\n    \\\"searchByRange\\\": false,\\n    \\\"searchFinished\\\": true\\n});\\n```\\n\\n* * *\\n\\n\\n### http.request {#http_request}\\n\\n<p><code>request(method, path, body, options) ⇒ Operation</code></p>\\n\\n\\nMake a general HTTP request\\n\\n\\n| Param | Type | Description |\\n| --- | --- | --- |\\n| method | <code>string</code> | HTTP method to use |\\n| path | <code>string</code> | Path to resource |\\n| body | <code>object</code> | Object which will be attached to the POST body |\\n| options | [<code>RequestOptions</code>](#requestoptions) | Optional request options |\\n\\nThis operation writes the following keys to state:\\n\\n| State Key | Description |\\n| --- | --- |\\n| data | the parsed response body |\\n| response | the response from the HTTP server, including headers, statusCode, body, etc |\\n| references | an array of all previous data objects used in the Job |\\n\\n**Example:** Edit an existing patient's information\\n```js\\nhttp.request('POST', 'PatientManagement', {\\n    \\\"patientUpdateStatus\\\": \\\"UPDATE\\\",\\n    \\\"nationalId\\\": \\\"1234567892\\\",\\n    \\\"subjectNumber\\\": \\\"1234567892\\\",\\n    \\\"lastName\\\": \\\"Lazic\\\",\\n    \\\"firstName\\\": \\\"Aleksa\\\",\\n    \\\"streetAddress\\\": \\\"\\\",\\n    \\\"city\\\": \\\"\\\",\\n    \\\"primaryPhone\\\": \\\"+255-45-89-63-21\\\",\\n    \\\"gender\\\": \\\"F\\\",\\n    \\\"birthDateForDisplay\\\": \\\"13/08/2000\\\",\\n    \\\"commune\\\": \\\"\\\",\\n    \\\"education\\\": \\\"\\\",\\n    \\\"maritialStatus\\\": \\\"\\\",\\n    \\\"nationality\\\": \\\"\\\",\\n    \\\"healthDistrict\\\": \\\"\\\",\\n    \\\"healthRegion\\\": \\\"\\\",\\n    \\\"otherNationality\\\": \\\"\\\",\\n    \\\"patientContact\\\": {\\n        \\\"person\\\": {\\n            \\\"firstName\\\": \\\"\\\",\\n            \\\"lastName\\\": \\\"\\\",\\n            \\\"primaryPhone\\\": \\\"\\\",\\n            \\\"email\\\": \\\"\\\",\\n            \\\"lastupdated\\\": 1764586121386,\\n            \\\"id\\\": \\\"409\\\"\\n        },\\n        \\\"lastupdated\\\": 1764536400000,\\n        \\\"id\\\": \\\"200\\\",\\n        \\\"patientId\\\": \\\"202\\\"\\n    },\\n    \\\"patientPK\\\": \\\"202\\\",\\n    \\\"guid\\\": \\\"c7e48932-2ed8-440a-9312-b68112e3873f\\\",\\n    \\\"aka\\\": \\\"\\\",\\n    \\\"mothersName\\\": \\\"\\\",\\n    \\\"mothersInitial\\\": \\\"\\\",\\n    \\\"addressDepartment\\\": \\\"\\\",\\n    \\\"insuranceNumber\\\": \\\"\\\",\\n    \\\"occupation\\\": \\\"\\\",\\n    \\\"readOnly\\\": false,\\n    \\\"stnumber\\\": \\\"\\\"\\n});\\n```\\n\\n* * *\\n\\n\\n##  Interfaces\\n\\n### HttpState\\n\\nState object\\n\\n\\n**Properties**\\n\\n| Name | Description |\\n| --- | --- |\\n| data | the parsed response body |\\n| response | the response from the HTTP server, including headers, statusCode, body, etc |\\n| references | an array of all previous data objects used in the Job |\\n\\n\\n* * *\\n\\n### RequestOptions\\n\\nOptions provided to the HTTP request\\n\\n\\n**Properties**\\n\\n| Name | Type | Description |\\n| --- | --- | --- |\\n| body | <code>object</code> \\\\| <code>string</code> | body data to append to the request. JSON will be converted to a string (but a content-type header will not be attached to the request). |\\n| query | <code>object</code> | An object of query parameters to be encoded into the URL. |\\n| headers | <code>object</code> | An object of headers to append to the request. |\\n| parseAs | <code>string</code> | Parse the response body as json, text or stream. By default will use the response headers. |\\n\\n\\n* * *\\n\\n\"","readme":"\"# language-openelis <img src='./assets/square.png' width=\\\"30\\\" height=\\\"30\\\"/>\\n\\nAn OpenFn **_adaptor_** for building integration jobs for use with the\\nopenelis API.\\n\\n## Documentation\\n\\nView the\\n[docs site](https://docs.openfn.org/adaptors/packages/openelis-docs) for\\nfull technical documentation.\\n\\n### Configuration\\n\\nView the\\n[configuration-schema](https://docs.openfn.org/adaptors/packages/openelis-configuration-schema/)\\nfor required and optional `configuration` properties.\\n\\n## Development\\n\\nClone the [adaptors monorepo](https://github.com/OpenFn/adaptors). Follow the\\n\\\"Getting Started\\\" guide inside to get set up.\\n\\nRun tests using `pnpm run test` or `pnpm run test:watch`\\n\\nBuild the project using `pnpm build`.\\n\\nTo build _only_ the docs run `pnpm build docs`.\\n\"","changelog":"\"# @openfn/language-openelis\\n\\n## 1.1.4 - 23 November 2026\\n\\n### Patch Changes\\n\\n- Updated dependencies \\\\[df9ca6c]\\n  - @openfn/language-common@3.3.6\\n\\n## 1.1.3 - 03 September 2026\\n\\n### Patch Changes\\n\\n- fd1b2be: Security update\\n- Updated dependencies \\\\[654026d]\\n- Updated dependencies \\\\[fd1b2be]\\n  - @openfn/language-common@3.3.5\\n\\n## 1.1.2 - 30 June 2026\\n\\n### Patch Changes\\n\\n- c5f8728: Update undici dependency\\n- Updated dependencies \\\\[c5f8728]\\n  - @openfn/language-common@3.3.4\\n\\n## 1.1.1 - 27 May 2026\\n\\n### Patch Changes\\n\\n- Updated dependencies \\\\[5276a86]\\n  - @openfn/language-common@3.3.3\\n\\n## 1.1.0 - 21 May 2026\\n\\n### Minor Changes\\n\\n- bf26881: export `log` function from common\\n\\n## 1.0.4 - 20 May 2026\\n\\n### Patch Changes\\n\\n- Updated dependencies \\\\[9d1e1ae]\\n  - @openfn/language-common@3.3.2\\n\\n## 1.0.3 - 07 April 2026\\n\\n### Patch Changes\\n\\n- add9748: Update dependencies (undici)\\n- Updated dependencies \\\\[add9748]\\n- Updated dependencies \\\\[a9b7597]\\n  - @openfn/language-common@3.3.1\\n\\n## 1.0.2 - 30 March 2026\\n\\n### Patch Changes\\n\\n- Updated dependencies \\\\[295655f]\\n  - @openfn/language-common@3.3.0\\n\\n## 1.0.1 - 24 February 2026\\n\\n### Patch Changes\\n\\n- 856f85c: Security updates\\n- Updated dependencies \\\\[856f85c]\\n  - @openfn/language-common@3.2.3\\n\\n## 1.0.0 - 18 February 2026\\n\\nInitial release.\\n\\nCreated http helper functions: `http.get`, `http.post` and a generic function\\n`http.request`\\n\"","functions":[],"configuration-schema":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"baseUrl":{"title":"Base URL","description":"The base URL for the OpenELIS instance","format":"uri","minLength":1,"examples":["https://demo.openelis-global.org"]},"username":{"title":"Username","type":"string","description":"Username","examples":["admin"]},"password":{"title":"Password","type":"string","description":"Password","writeOnly":true,"examples":["@some(!)Str0ngp4ss0w0rd"]}},"type":"object","additionalProperties":true,"required":["password","username","baseUrl"]}},
+{"name":"openelis","adaptor":"@openfn/language-openelis","version":"1.2.0","docs":"\"\\nThis adaptor exports the following namespaced functions:\\n\\n<dl>\\n<dt>\\n    <a href=\\\"#fhir_create\\\">fhir.create(path, resource, [options])</a>\\n</dt>\\n\\n<dt>\\n    <a href=\\\"#fhir_get\\\">fhir.get(path, [query])</a>\\n</dt>\\n\\n<dt>\\n    <a href=\\\"#fhir_request\\\">fhir.request(method, path, [body], [options])</a>\\n</dt>\\n\\n<dt>\\n    <a href=\\\"#fhir_update\\\">fhir.update(path, resource, [options])</a>\\n</dt>\\n\\n<dt>\\n    <a href=\\\"#http_get\\\">http.get(path, options)</a>\\n</dt>\\n\\n<dt>\\n    <a href=\\\"#http_post\\\">http.post(path, body, options)</a>\\n</dt>\\n\\n<dt>\\n    <a href=\\\"#http_request\\\">http.request(method, path, body, options)</a>\\n</dt>\\n</dl>\\n\\n\\nThis adaptor exports the following from common:\\n<dl>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#as\\\">as()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#combine\\\">combine()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#cursor\\\">cursor()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#datapath\\\">dataPath()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#datavalue\\\">dataValue()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#datefns\\\">dateFns</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#each\\\">each()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#field\\\">field()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#fields\\\">fields()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#fn\\\">fn()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#fnif\\\">fnIf()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#group\\\">group()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#lastreferencevalue\\\">lastReferenceValue()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#log\\\">log()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#map\\\">map()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#merge\\\">merge()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#scrubemojis\\\">scrubEmojis()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#sourcevalue\\\">sourceValue()</a>\\n</dt>\\n<dt>\\n    <a href=\\\"/adaptors/packages/common-docs#util\\\">util</a>\\n</dt></dl>\\n\\n\\n## fhir\\n\\nThese functions belong to the fhir namespace.\\n### fhir.create {#fhir_create}\\n\\n<p><code>create(path, resource, [options]) ⇒ Operation</code></p>\\n\\n\\nCreate a resource with a POST request to the OpenELIS FHIR API.\\n\\n\\n| Param | Type | Description |\\n| --- | --- | --- |\\n| path | <code>string</code> | Resource type, eg `Observation` |\\n| resource | <code>object</code> | The FHIR resource to create |\\n| [options] | [<code>FhirRequestOptions</code>](#fhirrequestoptions) | Optional request options, eg extra headers |\\n\\nThis operation writes the following keys to state:\\n\\n| State Key | Description |\\n| --- | --- |\\n| data | the parsed response body. For an auto-paginated search, a single Bundle holding the entries of every page, with no `link` |\\n| response | the response from the FHIR server (headers, statusCode, etc), excluding the body. For a paginated search, the response of the last page |\\n| references | an array of all previous data objects used in the Job |\\n\\n**Example:** Create an observation\\n```js\\nfhir.create('Observation', state => state.data.observation);\\n```\\n**Example:** Create an observation with a custom header\\n```js\\nfhir.create('Observation', state => state.data.observation, {\\n  headers: { Prefer: 'return=representation' },\\n});\\n```\\n\\n* * *\\n\\n\\n### fhir.get {#fhir_get}\\n\\n<p><code>get(path, [query]) ⇒ Operation</code></p>\\n\\n\\nMake a GET request to the OpenELIS FHIR API. Searches are auto-paginated:\\nevery page is fetched by following the Bundle's `next` link, and all\\nentries are merged into a single Bundle in `state.data`. Pass\\n`_getpagesoffset` to fetch one specific page instead. Responses that are\\nnot a Bundle (eg a single resource or `metadata`) are returned as-is.\\n\\n\\n| Param | Type | Description |\\n| --- | --- | --- |\\n| path | <code>string</code> | Path to the resource, eg `Patient` or `Patient/123` |\\n| [query] | <code>object</code> | [FHIR search parameters](https://www.hl7.org/fhir/R4/search.html), passed through as written |\\n\\nThis operation writes the following keys to state:\\n\\n| State Key | Description |\\n| --- | --- |\\n| data | the parsed response body. For an auto-paginated search, a single Bundle holding the entries of every page, with no `link` |\\n| response | the response from the FHIR server (headers, statusCode, etc), excluding the body. For a paginated search, the response of the last page |\\n| references | an array of all previous data objects used in the Job |\\n\\n**Example:** Get all patients updated since a date\\n```js\\nfhir.get('Patient', {\\n  _lastUpdated: 'gt2026-11-01T00:00:00Z',\\n  _sort: '_lastUpdated',\\n  _count: 50,\\n});\\n```\\n**Example:** Get a single patient by id\\n```js\\nfhir.get('Patient/123');\\n```\\n**Example:** Get a single page of observations, without auto-pagination\\n```js\\nfhir.get('Observation', { _count: 50, _getpagesoffset: 100 });\\n```\\n\\n* * *\\n\\n\\n### fhir.request {#fhir_request}\\n\\n<p><code>request(method, path, [body], [options]) ⇒ Operation</code></p>\\n\\n\\nMake any HTTP request to the OpenELIS FHIR API. Does not auto-paginate.\\n\\n\\n| Param | Type | Description |\\n| --- | --- | --- |\\n| method | <code>string</code> | HTTP method to use |\\n| path | <code>string</code> | Path to the resource |\\n| [body] | <code>object</code> | Request body |\\n| [options] | [<code>FhirRequestOptions</code>](#fhirrequestoptions) | Optional request options |\\n\\nThis operation writes the following keys to state:\\n\\n| State Key | Description |\\n| --- | --- |\\n| data | the parsed response body. For an auto-paginated search, a single Bundle holding the entries of every page, with no `link` |\\n| response | the response from the FHIR server (headers, statusCode, etc), excluding the body. For a paginated search, the response of the last page |\\n| references | an array of all previous data objects used in the Job |\\n\\n**Example:** Delete an observation\\n```js\\nfhir.request('DELETE', 'Observation/123');\\n```\\n**Example:** Read the server's capability statement\\n```js\\nfhir.request('GET', 'metadata');\\n```\\n\\n* * *\\n\\n\\n### fhir.update {#fhir_update}\\n\\n<p><code>update(path, resource, [options]) ⇒ Operation</code></p>\\n\\n\\nUpdate a resource with a PUT request to the OpenELIS FHIR API. Include the\\nresource id in the path.\\n\\n\\n| Param | Type | Description |\\n| --- | --- | --- |\\n| path | <code>string</code> | Resource type and id, eg `Patient/123` |\\n| resource | <code>object</code> | The full FHIR resource to save |\\n| [options] | [<code>FhirRequestOptions</code>](#fhirrequestoptions) | Optional request options, eg extra headers |\\n\\nThis operation writes the following keys to state:\\n\\n| State Key | Description |\\n| --- | --- |\\n| data | the parsed response body. For an auto-paginated search, a single Bundle holding the entries of every page, with no `link` |\\n| response | the response from the FHIR server (headers, statusCode, etc), excluding the body. For a paginated search, the response of the last page |\\n| references | an array of all previous data objects used in the Job |\\n\\n**Example:** Update a patient\\n```js\\nfhir.update('Patient/123', state => state.data.patient);\\n```\\n**Example:** Update a patient with a custom header\\n```js\\nfhir.update('Patient/123', state => state.data.patient, {\\n  headers: { 'If-Match': 'W/\\\"1\\\"' },\\n});\\n```\\n\\n* * *\\n\\n\\n## http\\n\\nThese functions belong to the http namespace.\\n### http.get {#http_get}\\n\\n<p><code>get(path, options) ⇒ Operation</code></p>\\n\\n\\nMake a GET request to an OpenELIS instance\\n\\n\\n| Param | Type | Description |\\n| --- | --- | --- |\\n| path | <code>string</code> | Path to resource |\\n| options | [<code>RequestOptions</code>](#requestoptions) | Optional request options |\\n\\nThis operation writes the following keys to state:\\n\\n| State Key | Description |\\n| --- | --- |\\n| data | the parsed response body |\\n| response | the response from the HTTP server, including headers, statusCode, body, etc |\\n| references | an array of all previous data objects used in the Job |\\n\\n**Example:** Get all orders in progress\\n```js\\nhttp.get('home-dashboard/ORDERS_IN_PROGRESS');\\n```\\n**Example:** Get all orders ready for validation\\n```js\\nhttp.get('home-dashboard/ORDERS_READY_FOR_VALIDATION');\\n```\\n**Example:** Get all the reasons why a lab order could be referred\\n```js\\nhttp.get('referral-reasons');\\n```\\n\\n* * *\\n\\n\\n### http.post {#http_post}\\n\\n<p><code>post(path, body, options) ⇒ Operation</code></p>\\n\\n\\nMake a POST request to an OpenELIS instance\\n\\n\\n| Param | Type | Description |\\n| --- | --- | --- |\\n| path | <code>string</code> | Path to resource |\\n| body | <code>object</code> | Object which will be attached to the POST body |\\n| options | [<code>RequestOptions</code>](#requestoptions) | Optional request options |\\n\\nThis operation writes the following keys to state:\\n\\n| State Key | Description |\\n| --- | --- |\\n| data | the parsed response body |\\n| response | the response from the HTTP server, including headers, statusCode, body, etc |\\n| references | an array of all previous data objects used in the Job |\\n\\n**Example:** Validate results for a lab order\\n```js\\nhttp.post('AccessionValidation', {\\n    \\\"formName\\\": \\\"ResultValidationForm\\\",\\n    \\\"formMethod\\\": \\\"POST\\\",\\n    \\\"cancelAction\\\": \\\"Home\\\",\\n    \\\"submitOnCancel\\\": false,\\n    \\\"cancelMethod\\\": \\\"POST\\\",\\n    \\\"searchFinished\\\": true,\\n    \\\"paging\\\": {\\n        \\\"totalPages\\\": \\\"1\\\",\\n        \\\"currentPage\\\": \\\"1\\\",\\n        \\\"searchTermToPage\\\": [\\n            {\\n                \\\"id\\\": \\\"25RSH00005L\\\",\\n                \\\"value\\\": \\\"1\\\"\\n            }\\n        ]\\n    },\\n    \\\"currentDate\\\": \\\"\\\",\\n    \\\"resultList\\\": [\\n        {\\n            \\\"id\\\": 4,\\n            <more details>\\n        }\\n    ],\\n    \\\"testSection\\\": \\\"\\\",\\n    \\\"accessionNumber\\\": \\\"25RSH00005L\\\",\\n    \\\"testDate\\\": \\\"\\\",\\n    \\\"testName\\\": \\\"\\\",\\n    \\\"testSections\\\": [\\n        {\\n            \\\"id\\\": \\\"56\\\",\\n            \\\"value\\\": \\\"Biochemistry\\\"\\n        }\\n    ],\\n    \\\"testSectionsByName\\\": [\\n        {\\n            \\\"id\\\": \\\"56\\\",\\n            \\\"value\\\": \\\"Biochemistry\\\"\\n        }\\n    ],\\n    \\\"displayTestSections\\\": true\\n});\\n```\\n**Example:** Add results to an order\\n```js\\nhttp.post('LogbookResults', {\\n    \\\"formName\\\": \\\"LogbookResultsForm\\\",\\n    \\\"formMethod\\\": \\\"POST\\\",\\n    \\\"cancelAction\\\": \\\"Home\\\",\\n    \\\"submitOnCancel\\\": false,\\n    \\\"cancelMethod\\\": \\\"POST\\\",\\n    \\\"paging\\\": {\\n        \\\"totalPages\\\": \\\"1\\\",\\n        \\\"currentPage\\\": \\\"1\\\",\\n        \\\"searchTermToPage\\\": [\\n            {\\n                \\\"id\\\": \\\"DEV01260000000000003\\\",\\n                \\\"value\\\": \\\"1\\\"\\n            }\\n        ]\\n    },\\n    \\\"accessionNumber\\\": \\\"DEV01260000000000003\\\",\\n    \\\"singlePatient\\\": false,\\n    \\\"currentDate\\\": \\\"09/02/2026\\\",\\n    \\\"displayTestMethod\\\": true,\\n    \\\"displayTestKit\\\": false,\\n    \\\"testResult\\\": [\\n        {\\n            \\\"id\\\": \\\"0\\\",\\n            <more details>\\n        }\\n    ],\\n    \\\"inventoryItems\\\": [],\\n    \\\"hivKits\\\": [],\\n    \\\"syphilisKits\\\": [],\\n    \\\"type\\\": \\\"\\\",\\n    \\\"displayMethods\\\": true,\\n    \\\"testSectionId\\\": \\\"\\\",\\n    \\\"displayTestSections\\\": true,\\n    \\\"searchByRange\\\": false,\\n    \\\"searchFinished\\\": true\\n});\\n```\\n\\n* * *\\n\\n\\n### http.request {#http_request}\\n\\n<p><code>request(method, path, body, options) ⇒ Operation</code></p>\\n\\n\\nMake a general HTTP request\\n\\n\\n| Param | Type | Description |\\n| --- | --- | --- |\\n| method | <code>string</code> | HTTP method to use |\\n| path | <code>string</code> | Path to resource |\\n| body | <code>object</code> | Object which will be attached to the POST body |\\n| options | [<code>RequestOptions</code>](#requestoptions) | Optional request options |\\n\\nThis operation writes the following keys to state:\\n\\n| State Key | Description |\\n| --- | --- |\\n| data | the parsed response body |\\n| response | the response from the HTTP server, including headers, statusCode, body, etc |\\n| references | an array of all previous data objects used in the Job |\\n\\n**Example:** Edit an existing patient's information\\n```js\\nhttp.request('POST', 'PatientManagement', {\\n    \\\"patientUpdateStatus\\\": \\\"UPDATE\\\",\\n    \\\"nationalId\\\": \\\"1234567892\\\",\\n    \\\"subjectNumber\\\": \\\"1234567892\\\",\\n    \\\"lastName\\\": \\\"Lazic\\\",\\n    \\\"firstName\\\": \\\"Aleksa\\\",\\n    \\\"streetAddress\\\": \\\"\\\",\\n    \\\"city\\\": \\\"\\\",\\n    \\\"primaryPhone\\\": \\\"+255-45-89-63-21\\\",\\n    \\\"gender\\\": \\\"F\\\",\\n    \\\"birthDateForDisplay\\\": \\\"13/08/2000\\\",\\n    \\\"commune\\\": \\\"\\\",\\n    \\\"education\\\": \\\"\\\",\\n    \\\"maritialStatus\\\": \\\"\\\",\\n    \\\"nationality\\\": \\\"\\\",\\n    \\\"healthDistrict\\\": \\\"\\\",\\n    \\\"healthRegion\\\": \\\"\\\",\\n    \\\"otherNationality\\\": \\\"\\\",\\n    \\\"patientContact\\\": {\\n        \\\"person\\\": {\\n            \\\"firstName\\\": \\\"\\\",\\n            \\\"lastName\\\": \\\"\\\",\\n            \\\"primaryPhone\\\": \\\"\\\",\\n            \\\"email\\\": \\\"\\\",\\n            \\\"lastupdated\\\": 1764586121386,\\n            \\\"id\\\": \\\"409\\\"\\n        },\\n        \\\"lastupdated\\\": 1764536400000,\\n        \\\"id\\\": \\\"200\\\",\\n        \\\"patientId\\\": \\\"202\\\"\\n    },\\n    \\\"patientPK\\\": \\\"202\\\",\\n    \\\"guid\\\": \\\"c7e48932-2ed8-440a-9312-b68112e3873f\\\",\\n    \\\"aka\\\": \\\"\\\",\\n    \\\"mothersName\\\": \\\"\\\",\\n    \\\"mothersInitial\\\": \\\"\\\",\\n    \\\"addressDepartment\\\": \\\"\\\",\\n    \\\"insuranceNumber\\\": \\\"\\\",\\n    \\\"occupation\\\": \\\"\\\",\\n    \\\"readOnly\\\": false,\\n    \\\"stnumber\\\": \\\"\\\"\\n});\\n```\\n\\n* * *\\n\\n\\n##  Interfaces\\n\\n### FhirRequestOptions\\n\\nOptions provided to a FHIR request\\n\\n\\n**Properties**\\n\\n| Name | Type | Description |\\n| --- | --- | --- |\\n| query | <code>object</code> | An object of query parameters to be encoded into the URL. |\\n| headers | <code>object</code> | An object of headers to append to the request. Overrides the default `application/fhir+json` content-type and accept headers. |\\n| parseAs | <code>string</code> | Parse the response body as json, text or stream. Defaults to json. |\\n\\n\\n* * *\\n\\n### FhirState\\n\\nState object returned by FHIR operations\\n\\n\\n**Properties**\\n\\n| Name | Description |\\n| --- | --- |\\n| data | the parsed response body. For an auto-paginated search, a single Bundle holding the entries of every page, with no `link` |\\n| response | the response from the FHIR server (headers, statusCode, etc), excluding the body. For a paginated search, the response of the last page |\\n| references | an array of all previous data objects used in the Job |\\n\\n\\n* * *\\n\\n### HttpState\\n\\nState object\\n\\n\\n**Properties**\\n\\n| Name | Description |\\n| --- | --- |\\n| data | the parsed response body |\\n| response | the response from the HTTP server, including headers, statusCode, body, etc |\\n| references | an array of all previous data objects used in the Job |\\n\\n\\n* * *\\n\\n### RequestOptions\\n\\nOptions provided to the HTTP request\\n\\n\\n**Properties**\\n\\n| Name | Type | Description |\\n| --- | --- | --- |\\n| body | <code>object</code> \\\\| <code>string</code> | body data to append to the request. JSON will be converted to a string (but a content-type header will not be attached to the request). |\\n| query | <code>object</code> | An object of query parameters to be encoded into the URL. |\\n| headers | <code>object</code> | An object of headers to append to the request. |\\n| parseAs | <code>string</code> | Parse the response body as json, text or stream. By default will use the response headers. |\\n\\n\\n* * *\\n\\n\"","readme":"\"# language-openelis <img src='./assets/square.png' width=\\\"30\\\" height=\\\"30\\\"/>\\n\\nAn OpenFn **_adaptor_** for building integration jobs for use with the\\nopenelis API.\\n\\n## Documentation\\n\\nView the\\n[docs site](https://docs.openfn.org/adaptors/packages/openelis-docs) for\\nfull technical documentation.\\n\\n### Configuration\\n\\nView the\\n[configuration-schema](https://docs.openfn.org/adaptors/packages/openelis-configuration-schema/)\\nfor required and optional `configuration` properties.\\n\\n## REST and FHIR in one job\\n\\nOpenELIS exposes a REST API and a FHIR R4 API on the same host. Use `http.*`\\nfor the REST API and `fhir.*` for the FHIR API. Both use the same\\n`configuration` (`baseUrl`, `username`, `password`).\\n\\nSee the\\n[OpenELIS Global FHIR API guide](https://digi-uw.github.io/openelis-global2-fhir-ig/en/api.html)\\nfor the resources and search parameters the FHIR API supports.\\n\\n```js\\nhttp.get('home-dashboard/ORDERS_IN_PROGRESS');\\n\\n// Fetches every page and returns one Bundle in state.data\\nfhir.get('Patient', {\\n  _lastUpdated: 'gt2026-11-01T00:00:00Z',\\n  _sort: '_lastUpdated',\\n  _count: 50,\\n});\\n\\nfhir.create('Observation', state => state.data.observation);\\n```\\n\\nPass `_getpagesoffset` to `fhir.get` to fetch a single page instead of the\\nfull result set.\\n\\n## Development\\n\\nClone the [adaptors monorepo](https://github.com/OpenFn/adaptors). Follow the\\n\\\"Getting Started\\\" guide inside to get set up.\\n\\nRun tests using `pnpm run test` or `pnpm run test:watch`\\n\\nBuild the project using `pnpm build`.\\n\\nTo build _only_ the docs run `pnpm build docs`.\\n\"","changelog":"\"# @openfn/language-openelis\\n\\n## 1.2.0 - 15 December 2026\\n\\n### Minor Changes\\n\\n- 8d89278: Add a `fhir` namespace (`fhir.get`, `fhir.create`, `fhir.update`,\\n  `fhir.request`) for the OpenELIS FHIR R4 API. `fhir.get` auto-paginates\\n  searches and returns the full result set as one Bundle; pass `_getpagesoffset`\\n  to fetch a single page.\\n\\n## 1.1.4 - 23 November 2026\\n\\n### Patch Changes\\n\\n- Updated dependencies \\\\[df9ca6c]\\n  - @openfn/language-common@3.3.6\\n\\n## 1.1.3 - 03 September 2026\\n\\n### Patch Changes\\n\\n- fd1b2be: Security update\\n- Updated dependencies \\\\[654026d]\\n- Updated dependencies \\\\[fd1b2be]\\n  - @openfn/language-common@3.3.5\\n\\n## 1.1.2 - 30 June 2026\\n\\n### Patch Changes\\n\\n- c5f8728: Update undici dependency\\n- Updated dependencies \\\\[c5f8728]\\n  - @openfn/language-common@3.3.4\\n\\n## 1.1.1 - 27 May 2026\\n\\n### Patch Changes\\n\\n- Updated dependencies \\\\[5276a86]\\n  - @openfn/language-common@3.3.3\\n\\n## 1.1.0 - 21 May 2026\\n\\n### Minor Changes\\n\\n- bf26881: export `log` function from common\\n\\n## 1.0.4 - 20 May 2026\\n\\n### Patch Changes\\n\\n- Updated dependencies \\\\[9d1e1ae]\\n  - @openfn/language-common@3.3.2\\n\\n## 1.0.3 - 07 April 2026\\n\\n### Patch Changes\\n\\n- add9748: Update dependencies (undici)\\n- Updated dependencies \\\\[add9748]\\n- Updated dependencies \\\\[a9b7597]\\n  - @openfn/language-common@3.3.1\\n\\n## 1.0.2 - 30 March 2026\\n\\n### Patch Changes\\n\\n- Updated dependencies \\\\[295655f]\\n  - @openfn/language-common@3.3.0\\n\\n## 1.0.1 - 24 February 2026\\n\\n### Patch Changes\\n\\n- 856f85c: Security updates\\n- Updated dependencies \\\\[856f85c]\\n  - @openfn/language-common@3.2.3\\n\\n## 1.0.0 - 18 February 2026\\n\\nInitial release.\\n\\nCreated http helper functions: `http.get`, `http.post` and a generic function\\n`http.request`\\n\"","functions":[],"configuration-schema":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"baseUrl":{"title":"Base URL","description":"The base URL for the OpenELIS instance","format":"uri","minLength":1,"examples":["https://demo.openelis-global.org"]},"username":{"title":"Username","type":"string","description":"Username","examples":["admin"]},"password":{"title":"Password","type":"string","description":"Password","writeOnly":true,"examples":["@some(!)Str0ngp4ss0w0rd"]}},"type":"object","additionalProperties":true,"required":["password","username","baseUrl"]}},
 [
+  {
+    "id": "create",
+    "longname": "create",
+    "name": "create",
+    "kind": "function",
+    "scope": "fhir",
+    "description": "Create a resource with a POST request to the OpenELIS FHIR API.",
+    "params": [
+      {
+        "type": {
+          "names": [
+            "string"
+          ]
+        },
+        "description": "Resource type, eg `Observation`",
+        "name": "path"
+      },
+      {
+        "type": {
+          "names": [
+            "object"
+          ]
+        },
+        "description": "The FHIR resource to create",
+        "name": "resource"
+      },
+      {
+        "type": {
+          "names": [
+            "FhirRequestOptions"
+          ]
+        },
+        "optional": true,
+        "description": "Optional request options, eg extra headers",
+        "name": "options"
+      }
+    ],
+    "examples": [
+      "<caption>Create an observation</caption>\nfhir.create('Observation', state => state.data.observation);",
+      "<caption>Create an observation with a custom header</caption>\nfhir.create('Observation', state => state.data.observation, {\n  headers: { Prefer: 'return=representation' },\n});"
+    ],
+    "returns": [
+      {
+        "type": {
+          "names": [
+            "Operation"
+          ]
+        }
+      }
+    ],
+    "access": "public",
+    "meta": {
+      "lineno": 139,
+      "filename": "fhir.js",
+      "path": "/home/runner/work/adaptors/adaptors/packages/openelis/src"
+    },
+    "state": [
+      {
+        "name": null,
+        "description": "No description",
+        "type": "FhirState"
+      }
+    ],
+    "order": 3,
+    "source": "@openfn/language-openelis",
+    "signature": [
+      "create(path, resource, options)"
+    ],
+    "newscope": true,
+    "level": 0
+  },
+  {
+    "id": "FhirRequestOptions",
+    "longname": "FhirRequestOptions",
+    "name": "FhirRequestOptions",
+    "kind": "typedef",
+    "scope": "global",
+    "description": "Options provided to a FHIR request",
+    "type": {
+      "names": [
+        "Object"
+      ]
+    },
+    "properties": [
+      {
+        "type": {
+          "names": [
+            "object"
+          ]
+        },
+        "description": "An object of query parameters to be encoded into the URL.",
+        "name": "query"
+      },
+      {
+        "type": {
+          "names": [
+            "object"
+          ]
+        },
+        "description": "An object of headers to append to the request. Overrides the default `application/fhir+json` content-type and accept headers.",
+        "name": "headers"
+      },
+      {
+        "type": {
+          "names": [
+            "string"
+          ]
+        },
+        "description": "Parse the response body as json, text or stream. Defaults to json.",
+        "name": "parseAs"
+      }
+    ],
+    "access": "public",
+    "meta": {
+      "lineno": 13,
+      "filename": "fhir.js",
+      "path": "/home/runner/work/adaptors/adaptors/packages/openelis/src"
+    },
+    "order": 1,
+    "source": "@openfn/language-openelis",
+    "newscope": true,
+    "level": 0
+  },
+  {
+    "id": "FhirState",
+    "longname": "FhirState",
+    "name": "FhirState",
+    "kind": "typedef",
+    "scope": "global",
+    "description": "State object returned by FHIR operations",
+    "type": {
+      "names": [
+        "Object"
+      ]
+    },
+    "properties": [
+      {
+        "description": "the parsed response body. For an auto-paginated search, a single Bundle holding the entries of every page, with no `link`",
+        "name": "data"
+      },
+      {
+        "description": "the response from the FHIR server (headers, statusCode, etc), excluding the body. For a paginated search, the response of the last page",
+        "name": "response"
+      },
+      {
+        "description": "an array of all previous data objects used in the Job",
+        "name": "references"
+      }
+    ],
+    "meta": {
+      "lineno": 5,
+      "filename": "fhir.js",
+      "path": "/home/runner/work/adaptors/adaptors/packages/openelis/src"
+    },
+    "order": 0,
+    "source": "@openfn/language-openelis",
+    "level": 0
+  },
+  {
+    "id": "get",
+    "longname": "get",
+    "name": "get",
+    "kind": "function",
+    "scope": "fhir",
+    "description": "Make a GET request to the OpenELIS FHIR API. Searches are auto-paginated:\nevery page is fetched by following the Bundle's `next` link, and all\nentries are merged into a single Bundle in `state.data`. Pass\n`_getpagesoffset` to fetch one specific page instead. Responses that are\nnot a Bundle (eg a single resource or `metadata`) are returned as-is.",
+    "params": [
+      {
+        "type": {
+          "names": [
+            "string"
+          ]
+        },
+        "description": "Path to the resource, eg `Patient` or `Patient/123`",
+        "name": "path"
+      },
+      {
+        "type": {
+          "names": [
+            "object"
+          ]
+        },
+        "optional": true,
+        "description": "{@link https://www.hl7.org/fhir/R4/search.html FHIR search parameters}, passed through as written",
+        "name": "query"
+      }
+    ],
+    "examples": [
+      "<caption>Get all patients updated since a date</caption>\nfhir.get('Patient', {\n  _lastUpdated: 'gt2026-11-01T00:00:00Z',\n  _sort: '_lastUpdated',\n  _count: 50,\n});",
+      "<caption>Get a single patient by id</caption>\nfhir.get('Patient/123');",
+      "<caption>Get a single page of observations, without auto-pagination</caption>\nfhir.get('Observation', { _count: 50, _getpagesoffset: 100 });"
+    ],
+    "returns": [
+      {
+        "type": {
+          "names": [
+            "Operation"
+          ]
+        }
+      }
+    ],
+    "access": "public",
+    "meta": {
+      "lineno": 72,
+      "filename": "fhir.js",
+      "path": "/home/runner/work/adaptors/adaptors/packages/openelis/src"
+    },
+    "state": [
+      {
+        "name": null,
+        "description": "No description",
+        "type": "FhirState"
+      }
+    ],
+    "order": 2,
+    "source": "@openfn/language-openelis",
+    "signature": [
+      "get(path, query)"
+    ],
+    "level": 0
+  },
   {
     "id": "get",
     "longname": "get",
@@ -107955,7 +108175,7 @@
         "type": "HttpState"
       }
     ],
-    "order": 2,
+    "order": 8,
     "source": "@openfn/language-openelis",
     "signature": [
       "get(path, options)"
@@ -107994,9 +108214,8 @@
       "filename": "http.js",
       "path": "/home/runner/work/adaptors/adaptors/packages/openelis/src"
     },
-    "order": 0,
+    "order": 6,
     "source": "@openfn/language-openelis",
-    "newscope": true,
     "level": 0
   },
   {
@@ -108061,10 +108280,90 @@
         "type": "HttpState"
       }
     ],
-    "order": 3,
+    "order": 9,
     "source": "@openfn/language-openelis",
     "signature": [
       "post(path, body, options)"
+    ],
+    "level": 0
+  },
+  {
+    "id": "request",
+    "longname": "request",
+    "name": "request",
+    "kind": "function",
+    "scope": "fhir",
+    "description": "Make any HTTP request to the OpenELIS FHIR API. Does not auto-paginate.",
+    "params": [
+      {
+        "type": {
+          "names": [
+            "string"
+          ]
+        },
+        "description": "HTTP method to use",
+        "name": "method"
+      },
+      {
+        "type": {
+          "names": [
+            "string"
+          ]
+        },
+        "description": "Path to the resource",
+        "name": "path"
+      },
+      {
+        "type": {
+          "names": [
+            "object"
+          ]
+        },
+        "optional": true,
+        "description": "Request body",
+        "name": "body"
+      },
+      {
+        "type": {
+          "names": [
+            "FhirRequestOptions"
+          ]
+        },
+        "optional": true,
+        "description": "Optional request options",
+        "name": "options"
+      }
+    ],
+    "examples": [
+      "<caption>Delete an observation</caption>\nfhir.request('DELETE', 'Observation/123');",
+      "<caption>Read the server's capability statement</caption>\nfhir.request('GET', 'metadata');"
+    ],
+    "returns": [
+      {
+        "type": {
+          "names": [
+            "Operation"
+          ]
+        }
+      }
+    ],
+    "access": "public",
+    "meta": {
+      "lineno": 203,
+      "filename": "fhir.js",
+      "path": "/home/runner/work/adaptors/adaptors/packages/openelis/src"
+    },
+    "state": [
+      {
+        "name": null,
+        "description": "No description",
+        "type": "FhirState"
+      }
+    ],
+    "order": 5,
+    "source": "@openfn/language-openelis",
+    "signature": [
+      "request(method, path, body, options)"
     ],
     "level": 0
   },
@@ -108138,7 +108437,7 @@
         "type": "HttpState"
       }
     ],
-    "order": 4,
+    "order": 10,
     "source": "@openfn/language-openelis",
     "signature": [
       "request(method, path, body, options)"
@@ -108202,8 +108501,78 @@
       "filename": "http.js",
       "path": "/home/runner/work/adaptors/adaptors/packages/openelis/src"
     },
-    "order": 1,
+    "order": 7,
     "source": "@openfn/language-openelis",
+    "level": 0
+  },
+  {
+    "id": "update",
+    "longname": "update",
+    "name": "update",
+    "kind": "function",
+    "scope": "fhir",
+    "description": "Update a resource with a PUT request to the OpenELIS FHIR API. Include the\nresource id in the path.",
+    "params": [
+      {
+        "type": {
+          "names": [
+            "string"
+          ]
+        },
+        "description": "Resource type and id, eg `Patient/123`",
+        "name": "path"
+      },
+      {
+        "type": {
+          "names": [
+            "object"
+          ]
+        },
+        "description": "The full FHIR resource to save",
+        "name": "resource"
+      },
+      {
+        "type": {
+          "names": [
+            "FhirRequestOptions"
+          ]
+        },
+        "optional": true,
+        "description": "Optional request options, eg extra headers",
+        "name": "options"
+      }
+    ],
+    "examples": [
+      "<caption>Update a patient</caption>\nfhir.update('Patient/123', state => state.data.patient);",
+      "<caption>Update a patient with a custom header</caption>\nfhir.update('Patient/123', state => state.data.patient, {\n  headers: { 'If-Match': 'W/\"1\"' },\n});"
+    ],
+    "returns": [
+      {
+        "type": {
+          "names": [
+            "Operation"
+          ]
+        }
+      }
+    ],
+    "access": "public",
+    "meta": {
+      "lineno": 172,
+      "filename": "fhir.js",
+      "path": "/home/runner/work/adaptors/adaptors/packages/openelis/src"
+    },
+    "state": [
+      {
+        "name": null,
+        "description": "No description",
+        "type": "FhirState"
+      }
+    ],
+    "order": 4,
+    "source": "@openfn/language-openelis",
+    "signature": [
+      "update(path, resource, options)"
+    ],
     "level": 0
   },
   {

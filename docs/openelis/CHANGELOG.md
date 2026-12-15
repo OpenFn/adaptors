@@ -1,5 +1,14 @@
 # @openfn/language-openelis
 
+## 1.2.0 - 15 December 2026
+
+### Minor Changes
+
+- 8d89278: Add a `fhir` namespace (`fhir.get`, `fhir.create`, `fhir.update`,
+  `fhir.request`) for the OpenELIS FHIR R4 API. `fhir.get` auto-paginates
+  searches and returns the full result set as one Bundle; pass `_getpagesoffset`
+  to fetch a single page.
+
 ## 1.1.4 - 23 November 2026
 
 ### Patch Changes
