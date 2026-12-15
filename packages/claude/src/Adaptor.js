@@ -26,7 +26,7 @@ export function createClient(state) {
 
   client = new Anthropic({
     apiKey,
-    baseUrl,
+    baseURL: baseUrl,
   });
 
   return state;
@@ -58,6 +58,10 @@ export function execute(...operations) {
 
 export function setMockClient(mock) {
   client = mock;
+}
+
+export function getClient() {
+  return client;
 }
 
 /**

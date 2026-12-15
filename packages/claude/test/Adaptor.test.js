@@ -1,5 +1,10 @@
 import { expect } from 'chai';
-import { prompt, setMockClient } from '../src/Adaptor.js';
+import {
+  prompt,
+  setMockClient,
+  createClient,
+  getClient,
+} from '../src/Adaptor.js';
 
 // This creates a mock client which acts like a fake server.
 // It enables pattern-matching on the request object and custom responses
@@ -71,5 +76,33 @@ describe('prompt', () => {
         output_tokens: 23,
       },
     });
+  });
+});
+
+describe('createClient', () => {
+  // The SDK reads ANTHROPIC_BASE_URL when baseURL is unset, which would break the fallback test
+  let savedBaseUrl;
+  before(() => {
+    savedBaseUrl = process.env.ANTHROPIC_BASE_URL;
+    delete process.env.ANTHROPIC_BASE_URL;
+  });
+  after(() => {
+    if (savedBaseUrl !== undefined) process.env.ANTHROPIC_BASE_URL = savedBaseUrl;
+  });
+
+  it('uses the configured baseUrl', () => {
+    createClient({
+      configuration: { apiKey: 'secret', baseUrl: 'https://proxy.test' },
+    });
+
+    expect(getClient().baseURL).to.eql('https://proxy.test');
+  });
+
+  it('falls back to the Anthropic API when baseUrl is not set', () => {
+    createClient({ configuration: { apiKey: 'secret' } });
+    expect(getClient().baseURL).to.eql('https://api.anthropic.com');
+
+    createClient({ configuration: { apiKey: 'secret', baseUrl: null } });
+    expect(getClient().baseURL).to.eql('https://api.anthropic.com');
   });
 });

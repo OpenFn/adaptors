@@ -1,5 +1,11 @@
 import { expect } from 'chai';
-import { prompt, setMockClient, deepResearch } from '../src/Adaptor.js';
+import {
+  prompt,
+  setMockClient,
+  deepResearch,
+  createClient,
+  getClient,
+} from '../src/Adaptor.js';
 import testData from "./fixtures/fixture.json" with {type: 'json'};
 
 
@@ -65,5 +71,32 @@ describe('deep research', () => {
     const finalState = await deepResearch('Give a list of all newly registered healthcare facilities in the last 30 days.')(state);
 
     expect(finalState.data).to.eql(testData.deep_research_response);
+  });
+});
+describe('createClient', () => {
+  // The SDK reads OPENAI_BASE_URL when baseURL is unset, which would break the fallback test
+  let savedBaseUrl;
+  before(() => {
+    savedBaseUrl = process.env.OPENAI_BASE_URL;
+    delete process.env.OPENAI_BASE_URL;
+  });
+  after(() => {
+    if (savedBaseUrl !== undefined) process.env.OPENAI_BASE_URL = savedBaseUrl;
+  });
+
+  it('uses the configured baseUrl', () => {
+    createClient({
+      configuration: { apiKey: 'secret', baseUrl: 'https://proxy.test/v1' },
+    });
+
+    expect(getClient().baseURL).to.eql('https://proxy.test/v1');
+  });
+
+  it('falls back to the OpenAI API when baseUrl is not set', () => {
+    createClient({ configuration: { apiKey: 'secret' } });
+    expect(getClient().baseURL).to.eql('https://api.openai.com/v1');
+
+    createClient({ configuration: { apiKey: 'secret', baseUrl: null } });
+    expect(getClient().baseURL).to.eql('https://api.openai.com/v1');
   });
 });

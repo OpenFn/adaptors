@@ -17,7 +17,7 @@
       "examples": ["sk-ant-api03-YOUR_SECRET_KEY"]
     },
     "baseUrl": {
-      "title": "Base URL",
+      "title": "Base URL (without /v1)",
       "anyOf": [
         {
           "type": "string"
@@ -26,7 +26,7 @@
           "type": "null"
         }
       ],
-      "description": "The URL for the endpoint of the LLM provider compatible with the Messages API for Claude",
+      "description": "The URL for the endpoint of the LLM provider compatible with the Messages API for Claude, without /v1. Leave empty to use Anthropic",
       "type": "string",
       "minLength": 1,
       "examples": ["https://api.anthropic.com"]
