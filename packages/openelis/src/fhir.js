@@ -3,6 +3,14 @@ import querystring from 'node:querystring';
 import * as util from './Utils.js';
 
 /**
+ * State object returned by FHIR operations
+ * @typedef {Object} FhirState
+ * @property data - the parsed response body. For an auto-paginated search, a single Bundle holding the entries of every page, with no `link`
+ * @property response - the response from the FHIR server (headers, statusCode, etc), excluding the body. For a paginated search, the response of the last page
+ * @property references - an array of all previous data objects used in the Job
+ **/
+
+/**
  * Options provided to a FHIR request
  * @typedef {Object} FhirRequestOptions
  * @public
@@ -59,7 +67,7 @@ const parseNextLink = (nextUrl, baseUrl) => {
  * @param {string} path - Path to the resource, eg `Patient` or `Patient/123`
  * @param {object} [query] - {@link https://www.hl7.org/fhir/R4/search.html FHIR search parameters}, passed through as written
  * @returns {Operation}
- * @state {HttpState}
+ * @state {FhirState}
  */
 export function get(path, query = {}) {
   return async state => {
@@ -121,7 +129,7 @@ export function get(path, query = {}) {
  * @param {string} path - Resource type, eg `Observation`
  * @param {object} resource - The FHIR resource to create
  * @returns {Operation}
- * @state {HttpState}
+ * @state {FhirState}
  */
 export function create(path, resource) {
   return async state => {
@@ -152,7 +160,7 @@ export function create(path, resource) {
  * @param {string} path - Resource type and id, eg `Patient/123`
  * @param {object} resource - The full FHIR resource to save
  * @returns {Operation}
- * @state {HttpState}
+ * @state {FhirState}
  */
 export function update(path, resource) {
   return async state => {
@@ -186,7 +194,7 @@ export function update(path, resource) {
  * @param {object} [body] - Request body
  * @param {FhirRequestOptions} [options] - Optional request options
  * @returns {Operation}
- * @state {HttpState}
+ * @state {FhirState}
  */
 export function request(method, path, body, options = {}) {
   return async state => {
