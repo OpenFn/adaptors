@@ -2249,6 +2249,31 @@ importers:
         specifier: ^7.30.1
         version: 7.30.1
 
+  packages/openai-compatible:
+    dependencies:
+      '@openfn/language-common':
+        specifier: workspace:*
+        version: link:../common
+      openai:
+        specifier: ^4.104.0
+        version: 4.104.0(ws@8.21.1)(zod@3.25.76)
+    devDependencies:
+      assertion-error:
+        specifier: 2.0.0
+        version: 2.0.0
+      chai:
+        specifier: 4.3.6
+        version: 4.3.6
+      deep-eql:
+        specifier: 4.1.1
+        version: 4.1.1
+      rimraf:
+        specifier: 3.0.2
+        version: 3.0.2
+      undici:
+        specifier: ^7.30.1
+        version: 7.30.1
+
   packages/openboxes:
     dependencies:
       '@openfn/language-common':
