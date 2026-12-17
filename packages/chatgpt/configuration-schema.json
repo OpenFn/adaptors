@@ -17,7 +17,7 @@
       "examples": ["sk-proj-api03-YOUR_SECRET_KEY"]
     },
     "baseUrl": {
-      "title": "Base URL",
+      "title": "Base URL (ends in /v1)",
       "anyOf": [
         {
           "type": "string"
@@ -26,7 +26,7 @@
           "type": "null"
         }
       ],
-      "description": "The URL for the OpenAI-compatible endpoint of the LLM provider",
+      "description": "The URL for the OpenAI-compatible endpoint of the LLM provider, ending in /v1. Leave empty to use OpenAI",
       "type": "string",
       "minLength": 1,
       "examples": ["https://api.openai.com/v1"]

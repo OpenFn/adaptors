@@ -32,7 +32,7 @@ export function createClient(state) {
 
   client = new OpenAI({
     apiKey,
-    baseUrl,
+    baseURL: baseUrl,
   });
 
   return state;
@@ -40,6 +40,10 @@ export function createClient(state) {
 
 export function setMockClient(mock) {
   client = mock;
+}
+
+export function getClient() {
+  return client;
 }
 
 /**
