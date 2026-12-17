@@ -48,6 +48,49 @@
       "examples": [
         "@super(!)Secretpass"
       ]
+    },
+    "ssl": {
+      "title": "Use SSL",
+      "type": "boolean",
+      "default": false,
+      "description": "Connect over TLS. The server certificate and hostname are verified (IP hosts: certificate chain only)",
+      "examples": [
+        true
+      ]
+    },
+    "allowSelfSignedCert": {
+      "title": "Allow self-signed certificate",
+      "type": "boolean",
+      "default": false,
+      "description": "Skip all server certificate checks. Insecure: only use for testing or a server you cannot get a trusted certificate for",
+      "examples": [
+        true
+      ]
+    },
+    "ca": {
+      "title": "CA certificate",
+      "type": "string",
+      "description": "PEM-encoded CA certificate(s) to trust, eg your provider's CA bundle. Only needed if the server certificate is not signed by a public CA",
+      "examples": [
+        "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----"
+      ]
+    },
+    "cert": {
+      "title": "Client certificate",
+      "type": "string",
+      "description": "PEM-encoded client certificate, for servers that require mutual TLS",
+      "examples": [
+        "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----"
+      ]
+    },
+    "key": {
+      "title": "Client key",
+      "type": "string",
+      "description": "PEM-encoded private key for the client certificate",
+      "writeOnly": true,
+      "examples": [
+        "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
+      ]
     }
   },
   "type": "object",

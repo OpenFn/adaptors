@@ -14,6 +14,32 @@ official
 [configuration-schema](https://docs.openfn.org/adaptors/packages/mysql-configuration-schema/)
 definition.
 
+### SSL/TLS
+
+Set `ssl: true` to connect over TLS. The server certificate must be signed by a
+trusted CA and match the `host` name. If `host` is an IP address, only the
+certificate chain is checked, so use a DNS name for full verification.
+
+```json
+{
+  "host": "mydb.example.com",
+  "database": "demo-db",
+  "user": "admin-demo",
+  "password": "...",
+  "ssl": true,
+  "ca": "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----"
+}
+```
+
+- `ca`: PEM CA certificate(s), needed when the server certificate is not signed
+  by a public CA. For Amazon RDS, paste the
+  [RDS CA bundle](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html)
+  for your region.
+- `cert` and `key`: PEM client certificate and private key, for servers that
+  require mutual TLS (`REQUIRE X509`).
+- `allowSelfSignedCert: true`: skips all certificate checks. The connection is
+  encrypted but the server is not verified, so only use this for testing.
+
 ## Execute a query
 
 Execute an sql query with the node mysql package.

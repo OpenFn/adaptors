@@ -1,0 +1,29 @@
+# Throwaway TLS-only MySQL for test/integration-ssl.js. See that file for usage.
+name: openfn-mysql-ssl
+
+services:
+  mysql:
+    image: mysql:8.4
+    command:
+      - --ssl-ca=/etc/mysql/certs/ca.pem
+      - --ssl-cert=/etc/mysql/certs/server-cert.pem
+      - --ssl-key=/etc/mysql/certs/server-key.pem
+      - --require-secure-transport=ON
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_USER: ${MYSQL_USER:-admin}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-admin}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-test}
+    ports:
+      - '${MYSQL_PORT:-3306}:3306'
+    tmpfs:
+      - /var/lib/mysql
+    volumes:
+      - ./certs:/etc/mysql/certs:ro
+      - ./init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      # The local socket is allowed even with require_secure_transport
+      test: ['CMD-SHELL', 'mysqladmin ping -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 20
