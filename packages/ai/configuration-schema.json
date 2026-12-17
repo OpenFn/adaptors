@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "properties": {
+    "provider": {
+      "title": "Provider",
+      "type": "string",
+      "default": "openai-compatible",
+      "enum": [
+        "openai-compatible",
+        "openai"
+      ],
+      "description": "How to talk to the model. openai-compatible works with any server with an OpenAI-compatible API, such as Ollama, vLLM, LiteLLM or OpenRouter. openai is for OpenAI's own API",
+      "examples": [
+        "openai-compatible",
+        "openai"
+      ]
+    },
+    "baseUrl": {
+      "title": "Base URL",
+      "type": "string",
+      "description": "The URL of the API, usually ending in /v1. Required for openai-compatible. It must be reachable from where your workflows run",
+      "format": "uri",
+      "minLength": 1,
+      "examples": [
+        "http://localhost:11434/v1",
+        "https://my-vllm-host:8000/v1",
+        "https://openrouter.ai/api/v1"
+      ]
+    },
+    "apiKey": {
+      "title": "API Key",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The API key for the server, if it needs one. Required for openai. A local Ollama doesn't need one",
+      "writeOnly": true,
+      "examples": [
+        "sk-or-v1-YOUR_SECRET_KEY"
+      ]
+    },
+    "model": {
+      "title": "Default model",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The default model for any operation that calls a language model, as named by your server. A model option in the job overrides it",
+      "examples": [
+        "llama3.2",
+        "anthropic/claude-sonnet-4.5"
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": true
+}

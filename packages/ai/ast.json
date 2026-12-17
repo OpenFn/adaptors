@@ -7,11 +7,17 @@
         "options"
       ],
       "docs": {
-        "description": "Prompt the model's chat interface to respond",
+        "description": "Send a prompt to the model and write its reply to `state.data`.\nThe model comes from the `model` option, or else the credential's `model`.",
         "tags": [
           {
             "title": "example",
-            "description": "prompt(`Filter these emails and pick out the most urgent: ${JSON.stringify($.data)}`, {\n  model: 'llama3.2',\n});"
+            "description": "prompt(`Summarise this report in two sentences: ${$.data.report}`);",
+            "caption": "Prompt with the credential's default model"
+          },
+          {
+            "title": "example",
+            "description": "prompt($.data.message, {\n  model: 'llama3.2',\n  system: 'Classify the message as urgent or routine. Reply with one word.',\n});",
+            "caption": "Choose a model and a system instruction"
           },
           {
             "title": "public",
@@ -34,12 +40,19 @@
           },
           {
             "title": "param",
-            "description": "Model (required), Response Format and other parameters (https://platform.openai.com/docs/api-reference/chat/create)",
+            "description": "Model, system instruction and other options",
             "type": {
-              "type": "NameExpression",
-              "name": "PromptOptions"
+              "type": "OptionalType",
+              "expression": {
+                "type": "NameExpression",
+                "name": "PromptOptions"
+              }
             },
             "name": "options"
+          },
+          {
+            "title": "state",
+            "description": "{PromptResult} data - The model's reply, model, token usage and finish reason"
           },
           {
             "title": "returns",

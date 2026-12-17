@@ -1,1 +1,0 @@
-# @openfn/language-openai-compatible

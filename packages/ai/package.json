@@ -1,21 +1,18 @@
 {
-  "name": "@openfn/language-openai-compatible",
-  "label": "OpenAI-compatible LLM",
+  "name": "@openfn/language-ai",
+  "label": "AI",
   "version": "0.0.0",
-  "description": "OpenFn adaptor for any LLM server with an OpenAI-compatible Chat Completions API, such as self-hosted Ollama, vLLM or LiteLLM, or OpenRouter, Groq and Mistral",
+  "description": "OpenFn adaptor for prompting AI models through one interface. Supports any server with an OpenAI-compatible API, such as Ollama, vLLM, LiteLLM or OpenRouter",
   "keywords": [
-    "llm",
     "ai",
+    "llm",
     "openai-compatible",
     "ollama",
     "vllm",
     "litellm",
-    "llama",
-    "mistral",
     "openrouter",
-    "groq",
-    "local llm",
-    "self-hosted"
+    "self-hosted",
+    "local llm"
   ],
   "type": "module",
   "exports": {
@@ -27,9 +24,10 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "pnpm clean && build-adaptor openai-compatible",
-    "test": "mocha --experimental-specifier-resolution=node --no-warnings",
-    "test:watch": "mocha -w --experimental-specifier-resolution=node --no-warnings",
+    "build": "pnpm clean && build-adaptor ai",
+    "test": "mocha --experimental-specifier-resolution=node --no-warnings --exclude test/integration.js",
+    "test:watch": "mocha -w --experimental-specifier-resolution=node --no-warnings --exclude test/integration.js",
+    "test:integration": "mocha --experimental-specifier-resolution=node --no-warnings --timeout 60000 test/integration.js",
     "clean": "rimraf dist types docs",
     "pack": "pnpm pack --pack-destination ../../dist",
     "lint": "eslint src"
@@ -43,8 +41,11 @@
     "configuration-schema.json"
   ],
   "dependencies": {
+    "@ai-sdk/openai": "4.0.134",
+    "@ai-sdk/openai-compatible": "^3.0.105",
     "@openfn/language-common": "workspace:*",
-    "openai": "^4.104.0"
+    "ai": "^7.1.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "assertion-error": "2.0.0",
