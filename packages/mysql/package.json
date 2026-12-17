@@ -1,7 +1,7 @@
 {
   "name": "@openfn/language-mysql",
   "label": "MySQL",
-  "version": "4.1.4",
+  "version": "4.2.0",
   "description": "A MySQL Language Pack for OpenFn",
   "homepage": "https://docs.openfn.org",
   "main": "dist/index.cjs",
@@ -11,9 +11,13 @@
   },
   "scripts": {
     "build": "pnpm clean && build-adaptor mysql",
-    "test": "mocha --experimental-specifier-resolution=node --no-warnings --exclude test/integration.js --recursive",
-    "test:watch": "mocha -w --experimental-specifier-resolution=node --no-warnings --exclude test/integration.js --recursive",
+    "test": "mocha --experimental-specifier-resolution=node --no-warnings --exclude test/integration.js --exclude test/integration-ssl.js --exclude 'test/helpers/**' --recursive",
+    "test:watch": "mocha -w --experimental-specifier-resolution=node --no-warnings --exclude test/integration.js --exclude test/integration-ssl.js --exclude 'test/helpers/**' --recursive",
+    "test:integration:seed": "node test/helpers/seed-integration.js",
     "test:integration": "mocha --experimental-specifier-resolution=node --no-warnings test/integration.js",
+    "test:integration:ssl": "mocha --experimental-specifier-resolution=node --no-warnings test/integration-ssl.js",
+    "test:integration:ssl:up": "test/helpers/generate-certs.sh && docker compose -f test/helpers/docker-compose.yml up -d --wait",
+    "test:integration:ssl:down": "docker compose -f test/helpers/docker-compose.yml down",
     "clean": "rimraf dist types docs",
     "pack": "pnpm pack --pack-destination ../../dist",
     "lint": "eslint src"

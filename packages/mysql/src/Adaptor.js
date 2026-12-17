@@ -5,6 +5,7 @@ import {
 import { expandReferences } from '@openfn/language-common/util';
 import mysql from 'mysql2/promise';
 import knex from 'knex';
+import { connectionOptions } from './Utils.js';
 
 let connection;
 let knexInstance = knex({ client: 'mysql2' });
@@ -13,20 +14,16 @@ async function connect(state) {
   if (connection) {
     return state;
   }
-  const { host, port, database, password, user } = state.configuration || {};
-
   try {
-    connection = await mysql.createConnection({
-      host,
-      user,
-      password,
-      database,
-      port,
-    });
+    connection = await mysql.createConnection(
+      connectionOptions(state.configuration)
+    );
     console.log('Connected to database...');
   } catch (error) {
-    console.log(error);
-    throw new Error('Unable to connect to database.');
+    const reason = error.message || error.code;
+    throw new Error(`Unable to connect to database: ${reason}`, {
+      cause: error,
+    });
   }
   return state;
 }
