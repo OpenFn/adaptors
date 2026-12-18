@@ -85,7 +85,7 @@ export function prompt(message, opts) {
     );
 
     const payload = {
-      model: 'o3-mini-2025-01-31',
+      model: 'gpt-5.6-sol',
       messages: [{ role: 'user', content: resolvedMessage }],
       ...resolvedOpts,
     };
