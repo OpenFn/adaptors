@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "apiKey": {
+      "title": "API key",
+      "type": "string",
+      "minLength": 1,
+      "writeOnly": true,
+      "description": "Your OpiCalc API key"
+    }
+  },
+  "required": [
+    "apiKey"
+  ],
+  "additionalProperties": false
+}
