@@ -2,8 +2,6 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { rimraf } from 'rimraf';
 import path from 'node:path';
 // @ts-ignore
-import { eachLimit } from 'async-es';
-// @ts-ignore
 import FileSet from 'file-set';
 import { parse } from './parse.js';
 import extractExports from './util/extract-exports.js';
@@ -232,13 +230,24 @@ const fetchFilesList = async (
   return files;
 };
 
-const fetchFiles = async (files: string[], output: string) => {
-  return eachLimit(files, 5, async (f: { url: string; path: string }) => {
-    const res = await fetch(f.url);
-    const src = await res.text();
-    await mkdir(path.join(output, path.dirname(f.path)), { recursive: true });
-    await writeFile(path.join(output, f.path), src);
-  });
+const fetchFiles = async (
+  files: { url: string; path: string }[],
+  output: string,
+  concurrency = 5,
+) => {
+  let nextIndex = 0;
+  const worker = async () => {
+    while (nextIndex < files.length) {
+      const f = files[nextIndex++];
+      const res = await fetch(f.url);
+      const src = await res.text();
+      await mkdir(path.join(output, path.dirname(f.path)), { recursive: true });
+      await writeFile(path.join(output, f.path), src);
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, files.length) }, worker),
+  );
 };
 
 export const preinstallAdaptor = async (
