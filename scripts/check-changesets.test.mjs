@@ -243,3 +243,32 @@ test('still requires a changeset when other files change without a bump', async 
 
     assert.deepEqual(missingNames(result), ['@openfn/language-common']);
   }));
+
+test('does not require a changeset for a brand-new adaptor', async () =>
+  withRepository(async cwd => {
+    await write(
+      cwd,
+      'packages/brand-new/package.json',
+      packageJson('@openfn/language-brand-new')
+    );
+    await write(cwd, 'packages/brand-new/index.js', 'export const x = 1;\n');
+    const result = await evaluateCoverage({ cwd, baseRef: 'main' });
+
+    assert.deepEqual(packageNames(result), ['@openfn/language-brand-new']);
+    assert.equal(result.changedPackages[0].isNew, true);
+    assert.deepEqual(result.missing, []);
+  }));
+
+test('still requires a changeset for modified existing adaptors alongside a new adaptor', async () =>
+  withRepository(async cwd => {
+    await write(cwd, 'packages/common/index.js', 'export const common = 2;\n');
+    await write(
+      cwd,
+      'packages/brand-new/package.json',
+      packageJson('@openfn/language-brand-new')
+    );
+    await write(cwd, 'packages/brand-new/index.js', 'export const x = 1;\n');
+    const result = await evaluateCoverage({ cwd, baseRef: 'main' });
+
+    assert.deepEqual(missingNames(result), ['@openfn/language-common']);
+  }));
