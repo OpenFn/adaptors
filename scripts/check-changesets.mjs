@@ -128,8 +128,12 @@ export const inspectRepository = async ({ cwd = rootDir, baseRef } = {}) => {
     const entry = packagesByName.get(packageJson.name) ?? {
       paths: [],
       versionBumped: false,
+      hasBefore: false,
+      hasAfter: false,
     };
     entry.paths.push(...files);
+    if (before !== null) entry.hasBefore = true;
+    if (after !== null) entry.hasAfter = true;
     // Only an existing package whose version changed counts as a bump
     // (new and deleted packages have no before/after pair)
     if (before && after && before !== after) {
@@ -138,10 +142,11 @@ export const inspectRepository = async ({ cwd = rootDir, baseRef } = {}) => {
     packagesByName.set(packageJson.name, entry);
   }
   const changedPackages = [...packagesByName]
-    .map(([name, { paths, versionBumped }]) => ({
+    .map(([name, { paths, versionBumped, hasBefore, hasAfter }]) => ({
       name,
       paths: [...new Set(paths)].sort(),
       versionBumped,
+      isNew: !hasBefore && hasAfter,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -199,7 +204,7 @@ export const evaluateCoverage = async ({
     ...inspection,
     covered: [...covered].sort(),
     missing: inspection.changedPackages.filter(
-      pkg => !covered.has(pkg.name) && !pkg.versionBumped,
+      pkg => !covered.has(pkg.name) && !pkg.versionBumped && !pkg.isNew,
     ),
     errors,
   };
@@ -227,25 +232,26 @@ No files under \`packages/*\` changed in this pull request.`,
 
 const detect = async (baseRef, environment) => {
   const { changedPackages } = await inspectRepository({ baseRef });
-  const required = changedPackages.length > 0;
+  const requiredPackages = changedPackages.filter(pkg => !pkg.isNew);
+  const required = requiredPackages.length > 0;
 
   await appendEnvironmentFile(
     environment,
     'GITHUB_OUTPUT',
     `required=${required}
-changed-packages=${JSON.stringify(changedPackages.map(pkg => pkg.name))}`,
+changed-packages=${JSON.stringify(requiredPackages.map(pkg => pkg.name))}`,
   );
 
   if (!required) return reportNotRequired(environment);
 
   console.log('Changeset coverage is required for:');
-  changedPackages.forEach(pkg => console.log(`- ${pkg.name}`));
+  requiredPackages.forEach(pkg => console.log(`- ${pkg.name}`));
   await appendEnvironmentFile(
     environment,
     'GITHUB_STEP_SUMMARY',
     `## Changeset required
 
-${packageList(changedPackages)}`,
+${packageList(requiredPackages)}`,
   );
 };
 
