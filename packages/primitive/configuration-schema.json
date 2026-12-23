@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "apiKey": {
+      "title": "Project key",
+      "type": "string",
+      "writeOnly": true,
+      "minLength": 1,
+      "description": "Read scope is required. Add run scope only for submissions."
+    },
+    "projectId": {
+      "title": "Project ID",
+      "type": "string",
+      "pattern": "^prj_[0-9a-f]{32}$"
+    },
+    "job": {
+      "title": "Deployed job name",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,128}$"
+    },
+    "versionId": {
+      "title": "Reviewed job version ID",
+      "type": "string",
+      "pattern": "^ver_[0-9a-f]{32}$"
+    },
+    "allowSubmission": {
+      "title": "Allow job submissions that can spend project credit",
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": ["apiKey", "projectId", "job", "versionId"]
+}

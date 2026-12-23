@@ -2624,6 +2624,31 @@ importers:
         specifier: 3.0.2
         version: 3.0.2
 
+  packages/primitive:
+    dependencies:
+      '@openfn/language-common':
+        specifier: workspace:*
+        version: link:../common
+      '@primitivesystemsdev/sdk':
+        specifier: 0.2.0
+        version: 0.2.0
+    devDependencies:
+      assertion-error:
+        specifier: 2.0.0
+        version: 2.0.0
+      chai:
+        specifier: 4.3.6
+        version: 4.3.6
+      deep-eql:
+        specifier: 4.1.1
+        version: 4.1.1
+      rimraf:
+        specifier: 3.0.2
+        version: 3.0.2
+      undici:
+        specifier: ^7.30.1
+        version: 7.30.1
+
   packages/progres:
     dependencies:
       '@openfn/language-common':
@@ -5220,6 +5245,10 @@ packages:
   '@pkgjs/parseargs@0.11.0':
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
     engines: {node: '>=14'}
+
+  '@primitivesystemsdev/sdk@0.2.0':
+    resolution: {integrity: sha512-+i7UwKxo6esCKA+g3vHZ7noYK5NDcqn6Fmr+ECgDE6hbcFfa4vSZxLVYZIcch13M69FnF4sCflG4TNmoawfYEg==}
+    engines: {node: '>=24.20.0 <25'}
 
   '@protobufjs/aspromise@1.1.2':
     resolution: {integrity: sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==}
@@ -14148,6 +14177,8 @@ snapshots:
 
   '@pkgjs/parseargs@0.11.0':
     optional: true
+
+  '@primitivesystemsdev/sdk@0.2.0': {}
 
   '@protobufjs/aspromise@1.1.2': {}
 
