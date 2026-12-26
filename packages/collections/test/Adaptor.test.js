@@ -797,3 +797,34 @@ describe('project id', () => {
     }
   });
 });
+
+describe('handleError', () => {
+  const text = '{"message":"invalid item"}';
+  for (const [contentType, body, expected] of [
+    ['application/json; charset=utf-8', text, { message: 'invalid item' }],
+    ['application/problem+json', text, { message: 'invalid item' }],
+    [
+      ['application/json', 'application/json'],
+      text,
+      { message: 'invalid item' },
+    ],
+    [['text/plain', 'application/json'], text, text],
+    ['text/plain', text, text],
+    [undefined, text, text],
+    ['application/json', 'invalid JSON', 'invalid JSON'],
+  ]) {
+    it(`reads ${contentType || 'untyped'} errors: ${body}`, async () => {
+      const agent = new MockAgent();
+      agent.disableNetConnect();
+      const client = agent.get('https://example.test');
+      const headers = contentType ? { 'content-type': contentType } : {};
+      client.intercept({ path: '/' }).reply(422, body, { headers });
+      const response = await client.request({ path: '/', method: 'GET' });
+      const error = await collections.handleError(response).catch(e => e);
+      await agent.close();
+      expect(error.code).to.equal(422);
+      expect(error.message).to.equal(body);
+      expect(error.body).to.deep.equal(expected);
+    });
+  }
+});
