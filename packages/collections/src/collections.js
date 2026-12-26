@@ -535,5 +535,17 @@ export const handleError = async (response, path, endpoint, project_id) => {
   e.code = response.statusCode;
   e.description = 'The server returned an error, see attached message';
   e.message = await response.body.text();
+  e.body = e.message;
+  const type = response.headers?.['content-type']
+    ?.split(';')[0]
+    .trim()
+    .toLowerCase();
+  if (type === 'application/json' || type?.endsWith('+json')) {
+    try {
+      e.body = JSON.parse(e.message);
+    } catch {
+      // Keep the original error text if the server sent malformed JSON.
+    }
+  }
   throw e;
 };
