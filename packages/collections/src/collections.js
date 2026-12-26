@@ -536,7 +536,8 @@ export const handleError = async (response, path, endpoint, project_id) => {
   e.description = 'The server returned an error, see attached message';
   e.message = await response.body.text();
   e.body = e.message;
-  const type = response.headers?.['content-type']
+  const header = response.headers?.['content-type'];
+  const type = (Array.isArray(header) ? header[0] : header)
     ?.split(';')[0]
     .trim()
     .toLowerCase();

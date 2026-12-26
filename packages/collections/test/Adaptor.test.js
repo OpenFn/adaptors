@@ -803,6 +803,12 @@ describe('handleError', () => {
   for (const [contentType, body, expected] of [
     ['application/json; charset=utf-8', text, { message: 'invalid item' }],
     ['application/problem+json', text, { message: 'invalid item' }],
+    [
+      ['application/json', 'application/json'],
+      text,
+      { message: 'invalid item' },
+    ],
+    [['text/plain', 'application/json'], text, text],
     ['text/plain', text, text],
     [undefined, text, text],
     ['application/json', 'invalid JSON', 'invalid JSON'],
