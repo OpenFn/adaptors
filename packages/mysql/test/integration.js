@@ -1,6 +1,14 @@
 import { expect } from 'chai';
 import { execute, sql, insert, upsert, upsertMany } from '../src/Adaptor.js';
-import configuration from '../tmp/creds.json' with { type: 'json' };
+import fs from 'node:fs';
+import path from 'node:path';
+
+const configuration = JSON.parse(
+  fs.readFileSync(
+    path.resolve(process.env.MYSQL_CREDS ?? 'tmp/creds.json'),
+    'utf8'
+  )
+);
 
 describe('sql', () => {
   it('should fetch data from the database', async () => {

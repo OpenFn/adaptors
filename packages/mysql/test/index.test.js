@@ -1,4 +1,5 @@
 import { expect } from 'chai';
+import mysql from 'mysql2/promise';
 import {
   execute,
   sql,
@@ -125,5 +126,80 @@ describe('upsert', () => {
     );
     expect(data.result.affectedRows).to.eql(1);
     expect(data.fields).to.eql(undefined);
+  });
+});
+
+describe('ssl', () => {
+  const originalCreateConnection = mysql.createConnection;
+  let connectionOptions;
+
+  beforeEach(() => {
+    connectionOptions = undefined;
+    mysql.createConnection = async options => {
+      connectionOptions = options;
+      return {
+        execute: async () => [[], []],
+        end: async () => {},
+      };
+    };
+  });
+
+  afterEach(() => {
+    mysql.createConnection = originalCreateConnection;
+  });
+
+  const run = config =>
+    execute(sql('SELECT 1'))({
+      configuration: { ...configuration, ...config },
+    });
+
+  it('connects without ssl by default', async () => {
+    await run({});
+    expect(connectionOptions.ssl).to.be.undefined;
+  });
+
+  it('does not pass ssl fields to mysql2 as connection options', async () => {
+    await run({ ssl: true, ca: 'CA PEM', allowSelfSignedCert: false });
+    expect(connectionOptions).to.not.have.any.keys(
+      'ca',
+      'cert',
+      'key',
+      'allowSelfSignedCert'
+    );
+  });
+
+  it('includes the cause when the connection fails', async () => {
+    const cause = new Error('self-signed certificate in certificate chain');
+    mysql.createConnection = async () => {
+      throw cause;
+    };
+
+    let error;
+    try {
+      await run({ ssl: true });
+    } catch (e) {
+      error = e;
+    }
+    expect(error.message).to.equal(
+      'Unable to connect to database: self-signed certificate in certificate chain'
+    );
+    expect(error.cause).to.equal(cause);
+  });
+
+  it('falls back to the error code when the cause has no message', async () => {
+    const cause = Object.assign(new Error(''), { code: 'ECONNREFUSED' });
+    mysql.createConnection = async () => {
+      throw cause;
+    };
+
+    let error;
+    try {
+      await run({ ssl: true });
+    } catch (e) {
+      error = e;
+    }
+    expect(error.message).to.equal(
+      'Unable to connect to database: ECONNREFUSED'
+    );
   });
 });
