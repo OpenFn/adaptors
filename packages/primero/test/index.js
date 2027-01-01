@@ -252,59 +252,44 @@ describe('get', () => {
     expect(finalState.data).to.eql(page1);
   });
 
-  it('shrinks per on the final page but keeps the page number from metadata', async () => {
-    const page1 = [1, 2, 3, 4, 5].map(id => ({ id: `${id}` }));
-    const page2 = [6, 7, 8, 9, 10].map(id => ({ id: `${id}` }));
-    const page3 = [11, 12].map(id => ({ id: `${id}` }));
-
-    const sentQueries = [];
-    const record = body => req => {
-      sentQueries.push(req.query);
-      return body;
-    };
+  // Returns records the way Primero does: skip (page - 1) * per, then take per
+  const mockCases = (total, requests) => {
+    const cases = Array.from({ length: total }, (_, i) => ({ id: `${i + 1}` }));
 
     testServer
       .intercept({ path: /\/api\/v2\/cases/, method: 'GET' })
-      .reply(200, record(makePage(page1, 1, 20, 5)));
-    testServer
-      .intercept({ path: /\/api\/v2\/cases/, method: 'GET' })
-      .reply(200, record(makePage(page2, 2, 20, 5)));
-    testServer
-      .intercept({ path: /\/api\/v2\/cases/, method: 'GET' })
-      .reply(200, record(makePage(page3, 3, 20, 2)));
+      .reply(200, req => {
+        const page = Number(req.query.page ?? 1);
+        const per = Number(req.query.per ?? 20);
+        const offset = (page - 1) * per;
+        return makePage(cases.slice(offset, offset + per), page, total, per);
+      })
+      .times(requests);
+
+    return cases;
+  };
+
+  it('does not repeat or miss records when the limit ends in the middle of a page', async () => {
+    const cases = mockCases(20, 3);
 
     const finalState = await get('cases', { per: 5, limit: 12 })(baseState);
 
-    expect(finalState.data).to.eql([...page1, ...page2, ...page3]);
-    expect(finalState.data).to.have.length(12);
-    expect(sentQueries[2]).to.include({ page: 3, per: 2 });
+    expect(finalState.data).to.eql(cases.slice(0, 12));
   });
 
-  it('shrinks per to the remaining count on the final page regardless of alignment', async () => {
-    const page1 = [1, 2, 3, 4, 5].map(id => ({ id: `${id}` }));
-    const page2 = [6, 7, 8, 9, 10].map(id => ({ id: `${id}` }));
-    const page3 = [11, 12, 13].map(id => ({ id: `${id}` }));
+  it('does not repeat or miss records when only a limit is set', async () => {
+    const cases = mockCases(100, 3);
 
-    const sentQueries = [];
-    const record = body => req => {
-      sentQueries.push(req.query);
-      return body;
-    };
+    const finalState = await get('cases', { limit: 50 })(baseState);
 
-    testServer
-      .intercept({ path: /\/api\/v2\/cases/, method: 'GET' })
-      .reply(200, record(makePage(page1, 1, 20, 5)));
-    testServer
-      .intercept({ path: /\/api\/v2\/cases/, method: 'GET' })
-      .reply(200, record(makePage(page2, 2, 20, 5)));
-    testServer
-      .intercept({ path: /\/api\/v2\/cases/, method: 'GET' })
-      .reply(200, record(makePage(page3, 3, 20, 3)));
+    expect(finalState.data).to.eql(cases.slice(0, 50));
+  });
 
-    const finalState = await get('cases', { per: 5, limit: 13 })(baseState);
+  it('returns all records when the limit is higher than the total', async () => {
+    const cases = mockCases(12, 3);
 
-    expect(finalState.data).to.have.length(13);
-    expect(finalState.data).to.eql([...page1, ...page2, ...page3]);
-    expect(sentQueries[2]).to.include({ page: 3, per: 3 });
+    const finalState = await get('cases', { per: 5, limit: 100 })(baseState);
+
+    expect(finalState.data).to.eql(cases);
   });
 });
