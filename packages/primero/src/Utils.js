@@ -54,16 +54,9 @@ export async function requestWithPagination(state, method, path, query = {}) {
     const next = getNextPageParams(metadata);
     if (!next) break;
 
-    let { page, per } = next;
-
-    if (limit) {
-      const remaining = limit - results.length;
-      if (remaining < per) {
-        per = remaining;
-      }
-    }
-
-    currentQuery = { ...urlQuery, page, per };
+    // Primero skips (page - 1) * per records, so per must be the same on every
+    // page. Any records over the limit are removed above.
+    currentQuery = { ...urlQuery, ...next };
   } while (true);
 
   return results;
